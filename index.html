@@ -18,7 +18,7 @@
   · 首屏副标题 ………… 搜「hanten随身工艺库」
   · 六个应用场景卡 …… 搜「除锈」「除漆」「除油污」「除氧化皮」「模具清洗」「焊前处理」
   · 四项售前支持 ……… 搜「设备选型」「工艺参数」「效果图&案例」「疑难解答」
-  · 测试数据 5 条 …… 搜「TEST 01」～「TEST 05」，每条里的参数在 chip 的 <b> 里
+  · 测试数据 10 条 …… 搜「TEST 01」～「TEST 10」，每条里的参数在 chip 的 <b> 里
   · 筛选按钮 …………… 搜「data-filter」
   · 关于这个库 ………… 搜「这里的参数来自」
   · 钉钉群 ………………… 搜「外星人技术交流群」
@@ -975,23 +975,21 @@
 <section id="tests">
   <div class="wrap">
     <h2 class="sec-title reveal">测试数据 · <span class="grad">工艺参数库</span></h2>
-    <p class="sec-sub reveal" style="margin-bottom: 24px;">5 条实测记录 · 点照片可放大 · 按材料筛选或直接搜</p>
+    <p class="sec-sub reveal" style="margin-bottom: 24px;">10 条实测记录 · 点照片可放大 · 按材料筛选或直接搜</p>
 
     <!-- 筛选栏：按基材筛选 / 关键词搜索 -->
     <div class="filter-bar reveal">
-      <input id="testSearch" type="search" placeholder="搜材料、清洗对象、参数…（如：氧化皮、500W）" aria-label="搜索测试数据">
+      <input id="testSearch" type="search" placeholder="搜材料、清洗对象、参数…（如：氧化皮、500W、木材）" aria-label="搜索测试数据">
       <div class="filter-chips" id="filterChips">
         <button class="fchip active" type="button" data-filter="all">全部</button>
-        <button class="fchip" type="button" data-filter="亮面铝">亮面铝</button>
-        <button class="fchip" type="button" data-filter="镜面不锈钢">镜面不锈钢</button>
-        <button class="fchip" type="button" data-filter="碳钢">碳钢</button>
-        <button class="fchip" type="button" data-filter="瓷砖">瓷砖</button>
-        <button class="fchip" type="button" data-filter="碗">碗</button>
+        <button class="fchip" type="button" data-filter="金属">金属</button>
+        <button class="fchip" type="button" data-filter="非金属">非金属</button>
+        <button class="fchip" type="button" data-filter="木材类">木材类</button>
       </div>
     </div>
 
     <!-- 记录 1：亮面铝 -->
-    <article class="test-card reveal" data-mat="亮面铝">
+    <article class="test-card reveal" data-mat="亮面铝" data-cat="金属">
       <div class="test-head">
         <span class="test-idx">TEST 01</span>
         <h3>亮面铝<span class="dot">·</span>清除油漆 / 氧化层</h3>
@@ -1020,7 +1018,7 @@
     </article>
 
     <!-- 记录 2：镜面不锈钢 -->
-    <article class="test-card reveal" data-mat="镜面不锈钢">
+    <article class="test-card reveal" data-mat="镜面不锈钢" data-cat="金属">
       <div class="test-head">
         <span class="test-idx">TEST 02</span>
         <h3>镜面不锈钢<span class="dot">·</span>清除油漆 / 氧化层</h3>
@@ -1049,7 +1047,7 @@
     </article>
 
     <!-- 记录 3：碳钢 -->
-    <article class="test-card reveal" data-mat="碳钢">
+    <article class="test-card reveal" data-mat="碳钢" data-cat="金属">
       <div class="test-head">
         <span class="test-idx">TEST 03</span>
         <h3>碳钢<span class="dot">·</span>清除氧化皮</h3>
@@ -1078,7 +1076,7 @@
     </article>
 
     <!-- 记录 4：瓷砖 -->
-    <article class="test-card reveal" data-mat="瓷砖">
+    <article class="test-card reveal" data-mat="瓷砖" data-cat="非金属">
       <div class="test-head">
         <span class="test-idx">TEST 04</span>
         <h3>瓷砖<span class="dot">·</span>清除油漆</h3>
@@ -1107,7 +1105,7 @@
     </article>
 
     <!-- 记录 5：碗 -->
-    <article class="test-card reveal" data-mat="碗">
+    <article class="test-card reveal" data-mat="碗" data-cat="非金属">
       <div class="test-head">
         <span class="test-idx">TEST 05</span>
         <h3>碗<span class="dot">·</span>清除油漆</h3>
@@ -1131,6 +1129,151 @@
             <div class="chip"><span>清洗图案</span><b>圆环</b></div>
           </div>
           <p class="test-note"><b>测试备注：</b>清理完后会有一层碳化的漆，可以擦掉。</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 记录 6：发动机外壳（1000W 除锈） -->
+    <article class="test-card reveal" data-mat="发动机外壳" data-cat="金属">
+      <div class="test-head">
+        <span class="test-idx">TEST 06</span>
+        <h3>发动机外壳<span class="dot">·</span>清除铁锈</h3>
+      </div>
+      <div class="test-body">
+        <div class="test-photos">
+          <figure><img src="assets/engine-before.jpg" alt="发动机外壳 清洗前" loading="lazy"><figcaption>清洗前</figcaption></figure>
+          <figure><img src="assets/engine-after.jpg" alt="发动机外壳 清洗后" loading="lazy"><figcaption>清洗后</figcaption></figure>
+        </div>
+        <div class="test-info">
+          <div class="chips">
+            <div class="chip"><span>机器功率 / 型号</span><b>1000W-5mj</b></div>
+            <div class="chip"><span>场镜</span><b>F400</b></div>
+            <div class="chip"><span>基材材料</span><b>发动机外壳</b></div>
+            <div class="chip"><span>清洗对象</span><b>铁锈</b></div>
+            <div class="chip"><span>功率占比</span><b>1</b></div>
+            <div class="chip"><span>扫描速度</span><b>20000</b></div>
+            <div class="chip"><span>频率</span><b>66 kHz</b></div>
+            <div class="chip"><span>脉宽</span><b>500 ns</b></div>
+            <div class="chip"><span>扫描遍数</span><b>1–2</b></div>
+            <div class="chip"><span>清洗图案</span><b>自由模式</b></div>
+          </div>
+          <p class="test-note"><b>测试备注：</b>脉冲都可以清洗，只是效率不同。这块面积 400 × 450 mm，效率 0.12 ㎡/分钟 ≈ 7.2 ㎡/小时。</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 记录 7：木材（降频才不糊） -->
+    <article class="test-card reveal" data-mat="木材" data-cat="木材类 非金属">
+      <div class="test-head">
+        <span class="test-idx">TEST 07</span>
+        <h3>木材<span class="dot">·</span>清除油漆</h3>
+      </div>
+      <div class="test-body">
+        <div class="test-photos">
+          <figure><img src="assets/wood-before.jpg" alt="木材 清洗前" loading="lazy"><figcaption>清洗前</figcaption></figure>
+          <figure><img src="assets/wood-after.jpg" alt="木材 清洗后" loading="lazy"><figcaption>清洗后</figcaption></figure>
+        </div>
+        <div class="test-info">
+          <div class="chips">
+            <div class="chip"><span>机器功率 / 型号</span><b>300w-5mj</b></div>
+            <div class="chip"><span>场镜</span><b>F210</b></div>
+            <div class="chip"><span>基材材料</span><b>木材</b></div>
+            <div class="chip"><span>清洗对象</span><b>油漆</b></div>
+            <div class="chip"><span>功率占比</span><b>1</b></div>
+            <div class="chip"><span>扫描速度</span><b>20000</b></div>
+            <div class="chip"><span>频率</span><b>60 kHz</b></div>
+            <div class="chip"><span>脉宽</span><b>500 ns</b></div>
+            <div class="chip"><span>扫描遍数</span><b>2–4</b></div>
+            <div class="chip"><span>清洗图案</span><b>正弦</b></div>
+          </div>
+          <p class="test-note"><b>测试备注：</b>受基材影响不太好清理，500W 测试容易糊，需要降频率。</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 记录 8：玻璃钢门皮 -->
+    <article class="test-card reveal" data-mat="玻璃钢（GRP）门皮" data-cat="非金属">
+      <div class="test-head">
+        <span class="test-idx">TEST 08</span>
+        <h3>玻璃钢（GRP）门皮<span class="dot">·</span>清除油漆</h3>
+      </div>
+      <div class="test-body">
+        <div class="test-photos">
+          <figure><img src="assets/grp-before.jpg" alt="玻璃钢门皮 清洗前" loading="lazy"><figcaption>清洗前</figcaption></figure>
+          <figure><img src="assets/grp-after.jpg" alt="玻璃钢门皮 清洗后" loading="lazy"><figcaption>清洗后</figcaption></figure>
+        </div>
+        <div class="test-info">
+          <div class="chips">
+            <div class="chip"><span>机器功率 / 型号</span><b>300w-5mj</b></div>
+            <div class="chip"><span>场镜</span><b>F210</b></div>
+            <div class="chip"><span>基材材料</span><b>玻璃钢（GRP）门皮</b></div>
+            <div class="chip"><span>清洗对象</span><b>油漆</b></div>
+            <div class="chip"><span>功率占比</span><b>60–80%</b></div>
+            <div class="chip"><span>扫描速度</span><b>20000</b></div>
+            <div class="chip"><span>频率</span><b>96 kHz</b></div>
+            <div class="chip"><span>脉宽</span><b>200 ns</b></div>
+            <div class="chip"><span>扫描遍数</span><b>2–4</b></div>
+            <div class="chip"><span>清洗图案</span><b>正弦</b></div>
+          </div>
+          <p class="test-note"><b>测试备注：</b>很容易清洗，对功率大小不敏感。</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 记录 9：PVC 封边 -->
+    <article class="test-card reveal" data-mat="PVC 封边" data-cat="非金属">
+      <div class="test-head">
+        <span class="test-idx">TEST 09</span>
+        <h3>PVC 封边<span class="dot">·</span>清除油漆</h3>
+      </div>
+      <div class="test-body">
+        <div class="test-photos">
+          <figure><img src="assets/pvc-before.jpg" alt="PVC 封边 清洗前" loading="lazy"><figcaption>清洗前</figcaption></figure>
+          <figure><img src="assets/pvc-after.jpg" alt="PVC 封边 清洗后" loading="lazy"><figcaption>清洗后</figcaption></figure>
+        </div>
+        <div class="test-info">
+          <div class="chips">
+            <div class="chip"><span>机器功率 / 型号</span><b>300w-5mj</b></div>
+            <div class="chip"><span>场镜</span><b>F210</b></div>
+            <div class="chip"><span>基材材料</span><b>PVC 封边</b></div>
+            <div class="chip"><span>清洗对象</span><b>油漆</b></div>
+            <div class="chip"><span>功率占比</span><b>70–80%</b></div>
+            <div class="chip"><span>扫描速度</span><b>20000</b></div>
+            <div class="chip"><span>频率</span><b>60 kHz</b></div>
+            <div class="chip"><span>脉宽</span><b>200 ns</b></div>
+            <div class="chip"><span>扫描遍数</span><b>2–4</b></div>
+            <div class="chip"><span>清洗图案</span><b>正弦</b></div>
+          </div>
+          <p class="test-note"><b>测试备注：</b>很容易清洗，但要调整好参数，不然容易烧焦。</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 记录 10：木门 -->
+    <article class="test-card reveal" data-mat="木门" data-cat="木材类 非金属">
+      <div class="test-head">
+        <span class="test-idx">TEST 10</span>
+        <h3>木门<span class="dot">·</span>清除油漆</h3>
+      </div>
+      <div class="test-body">
+        <div class="test-photos">
+          <figure><img src="assets/door-before.jpg" alt="木门 清洗前" loading="lazy"><figcaption>清洗前</figcaption></figure>
+          <figure><img src="assets/door-after.jpg" alt="木门 清洗后" loading="lazy"><figcaption>清洗后</figcaption></figure>
+        </div>
+        <div class="test-info">
+          <div class="chips">
+            <div class="chip"><span>机器功率 / 型号</span><b>300w-5mj</b></div>
+            <div class="chip"><span>场镜</span><b>F210</b></div>
+            <div class="chip"><span>基材材料</span><b>木门</b></div>
+            <div class="chip"><span>清洗对象</span><b>油漆</b></div>
+            <div class="chip"><span>功率占比</span><b>1</b></div>
+            <div class="chip"><span>扫描速度</span><b>30000</b></div>
+            <div class="chip"><span>频率</span><b>50 kHz</b></div>
+            <div class="chip"><span>脉宽</span><b>200 ns</b></div>
+            <div class="chip"><span>扫描遍数</span><b>2–4</b></div>
+            <div class="chip"><span>清洗图案</span><b>正弦</b></div>
+          </div>
+          <p class="test-note"><b>测试备注：</b>清洗幅面 250 × 250 mm（0.0625 ㎡），300W 设备耗时 5 min，面积效率约 0.75 ㎡/小时。</p>
         </div>
       </div>
     </article>
@@ -1239,7 +1382,7 @@
 
   /* ===== 打字机效果 ===== */
   (function () {
-    var words = ["亮面铝", "镜面不锈钢", "碳钢", "瓷砖", "碗"];
+    var words = ["亮面铝", "镜面不锈钢", "碳钢", "发动机外壳", "瓷砖", "碗", "木材", "玻璃钢门皮", "PVC 封边", "木门"];
     var el = document.getElementById("typer");
     if (!el) return;
     var wi = 0, ci = 0, deleting = false;
@@ -1405,7 +1548,8 @@
       var shown = 0;
       cards.forEach(function (c) {
         var mat = c.getAttribute("data-mat") || "";
-        var matOk = curMat === "all" || mat === curMat;
+        var cat = c.getAttribute("data-cat") || "";
+        var matOk = curMat === "all" || mat === curMat || cat.split(" ").indexOf(curMat) > -1;
         var qOk = !q || c.textContent.toLowerCase().indexOf(q) > -1;
         var ok = matOk && qOk;
         c.style.display = ok ? "" : "none";
