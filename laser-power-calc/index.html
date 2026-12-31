@@ -30,14 +30,30 @@ body{margin:0;background:var(--bg);color:var(--text);
 .topnote{color:var(--faint);font-size:11.5px;text-align:right;line-height:1.85;max-width:330px}
 
 /* ---------- 视图切换 ---------- */
-.tabs{display:flex;gap:30px;margin:0 0 26px;border-bottom:1px solid var(--line)}
-.tab{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--faint);
-  padding:16px 0 14px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;
-  margin-bottom:-1px;letter-spacing:.2px;transition:color .16s,border-color .16s}
-.tab:hover{color:var(--ink)}
-.tab.active{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs{display:flex;margin:0 0 26px;border:1px solid var(--line-strong);border-radius:9px;
+  overflow:hidden;background:var(--panel);flex-wrap:wrap}
+.tab{flex:1 1 auto;border:0;border-right:1px solid var(--line);border-bottom:2px solid transparent;
+  background:transparent;color:var(--muted);padding:14px 16px;text-align:left;font-size:12.5px;
+  font-weight:600;cursor:pointer;font-family:inherit;letter-spacing:.1px;transition:background .16s,color .16s}
+.tab:last-child{border-right:0}
+.tab:hover{background:#fbfaf7;color:var(--ink)}
+.tab.active{background:#faf9f6;color:var(--ink);border-bottom-color:var(--accent)}
 .tab .num{display:inline-block;font-size:10.5px;color:var(--accent);margin-right:8px;
   font-variant-numeric:tabular-nums;letter-spacing:.6px}
+
+/* ---------- 视图标题与翻页 ---------- */
+.layout > .viewhead,.layout > .pager{grid-column:1 / -1}
+.viewhead{display:flex;align-items:flex-start;gap:16px;padding:2px 2px 0}
+.viewhead .step{font-size:10px;letter-spacing:1.8px;color:var(--accent);font-weight:600;
+  font-variant-numeric:tabular-nums;padding-top:6px;white-space:nowrap}
+.viewhead h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-.5px;line-height:1.3}
+.viewhead p{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.65;max-width:760px}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding:4px 2px 0;flex-wrap:wrap}
+.pager .spacer{flex:1 1 auto}
+.pager button{border:0;background:transparent;font-family:inherit;font-size:12.5px;color:var(--muted);
+  cursor:pointer;padding:0 0 3px;border-bottom:1px solid var(--line-strong);transition:color .16s,border-color .16s}
+.pager button:hover{color:var(--accent);border-color:var(--accent)}
 
 /* ---------- 布局 ---------- */
 .layout{display:grid;grid-template-columns:388px minmax(0,1fr);gap:22px;align-items:start}
@@ -152,7 +168,12 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
   .result-head{grid-template-columns:1fr}
   .hero-col2{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px}
   .topnote{text-align:left}
-  .tabs{gap:22px}
+}
+@media (max-width:860px){
+  .tabs{flex-direction:column}
+  .tab{border-right:0;border-bottom:1px solid var(--line);padding:13px 14px;text-align:left}
+  .tab:last-child{border-bottom:0}
+  .tab.active{border-bottom-color:transparent;border-left:2px solid var(--accent);padding-left:12px}
 }
 @media (max-width:560px){
   .app{padding:22px 16px 30px}
@@ -179,15 +200,23 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
   </div>
 
   <div class="tabs">
-    <button class="tab active" data-view="calc"><span class="num">①</span>供电参数</button>
-    <button class="tab" data-view="trans"><span class="num">②</span>变压器 &amp; 海外接线</button>
-    <button class="tab" data-view="gen"><span class="num">③</span>发电机选型</button>
+    <button class="tab active" data-view="calc"><span class="num">①</span>供电参数：电流 · 断路器 · 稳压器</button>
+    <button class="tab" data-view="trans"><span class="num">②</span>变压器：日本 / 美国 / 欧洲接线</button>
+    <button class="tab" data-view="gen"><span class="num">③</span>发电机：机组容量与断路器</button>
   </div>
 
   <!-- ============================================================ -->
   <!-- ===== 视图一：供电参数 ===== -->
   <!-- ============================================================ -->
   <div id="viewCalc" class="layout">
+
+    <div class="viewhead">
+      <span class="step">01 / 03</span>
+      <div>
+        <h2>供电参数与末端保护</h2>
+        <p>选光功率与冷却方式 → 判定单相 220 V / 三相 380 V → 算电流与功率 → 选市面标准断路器 → 选稳压器（上海冠多 TND / TNS）。</p>
+      </div>
+    </div>
 
     <div class="panel controls">
       <div class="section-head">
@@ -500,12 +529,25 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
         <div class="note" id="eqNote"></div>
       </div>
     </div>
+
+    <div class="pager">
+      <span class="spacer"></span>
+      <button data-nav="trans">下一步 ② 变压器选型与海外接线 →</button>
+    </div>
   </div>
 
   <!-- ============================================================ -->
   <!-- ===== 视图二：变压器 & 海外接线 ===== -->
   <!-- ============================================================ -->
   <div id="viewTrans" class="layout" hidden>
+
+    <div class="viewhead">
+      <span class="step">02 / 03</span>
+      <div>
+        <h2>变压器选型与海外工业电接线</h2>
+        <p>中国 380/220 V、日本单相 200 V 与三相三线 200 V、日本 400/230 V、美国 480/277 V、240/120 V 分相、208/120 V 三相——自动判断是否需变压器、选容量档与接线组别，并给当地接线要点。</p>
+      </div>
+    </div>
 
     <div class="panel controls">
       <div class="section-head">
@@ -681,12 +723,26 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
         <div class="note">变压器容量还须叠加辅机（水冷机、送丝机、控制柜）负荷与同时系数；激光电源为整流性负载，谐波含量较高，重要工况建议选 K 系数变压器或再放大一档，并核对阻抗电压 4%～6%、温升与防护等级。断路器按一次侧 I₁×1.25、二次侧 I₂×1.25 就近取市面标准档（一次侧 ≥25 kA 塑壳或 6 kA 微断，二次侧按 ① 页结果）。</div>
       </div>
     </div>
+
+    <div class="pager">
+      <button data-nav="calc">← 返回 ① 供电参数</button>
+      <span class="spacer"></span>
+      <button data-nav="gen">下一步 ③ 发电机（机组）选型 →</button>
+    </div>
   </div>
 
   <!-- ============================================================ -->
   <!-- ===== 视图三：发电机选型 ===== -->
   <!-- ============================================================ -->
   <div id="viewGen" class="layout" hidden>
+
+    <div class="viewhead">
+      <span class="step">03 / 03</span>
+      <div>
+        <h2>发电机（机组）容量选型</h2>
+        <p>按 ① 页负载视在功率 × 余量选机组 kVA，给机组电压制式、额定电流、进线断路器，并评估带非线性（整流）负载的能力。</p>
+      </div>
+    </div>
 
     <div class="panel controls">
       <div class="section-head">
@@ -809,6 +865,12 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
         <div class="note">机组容量还须按使用环境修正：海拔超过 1000 m，每升高 500 m 降容约 3%～5%；环境温度超过 40 ℃，每升高 5 ℃ 降容约 3%。长期连续运行应选常用功率（PRIME），备载（STANDBY）只允许短时过载。</div>
       </div>
     </div>
+
+    <div class="pager">
+      <button data-nav="trans">← 返回 ② 变压器选型与海外接线</button>
+      <span class="spacer"></span>
+      <button data-nav="calc">回到 ① 供电参数</button>
+    </div>
   </div>
 
   <footer>
@@ -870,17 +932,17 @@ function ceilStd(kva){
 }
 
 /* ================= 视图切换 ================= */
-document.querySelectorAll('.tab').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b === btn));
-    const v = btn.dataset.view;
-    $('viewCalc').hidden = v !== 'calc';
-    $('viewTrans').hidden = v !== 'trans';
-    $('viewGen').hidden = v !== 'gen';
-    if(v === 'trans') updateTrans();
-    if(v === 'gen') updateGen();
-    window.scrollTo({top:0,behavior:'smooth'});
-  });
+function setView(v){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b.dataset.view === v));
+  $('viewCalc').hidden  = v !== 'calc';
+  $('viewTrans').hidden = v !== 'trans';
+  $('viewGen').hidden   = v !== 'gen';
+  if(v === 'trans') updateTrans();
+  if(v === 'gen')   updateGen();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.tab,[data-nav]').forEach(btn=>{
+  btn.addEventListener('click',()=>setView(btn.dataset.view || btn.dataset.nav));
 });
 
 /* ================= 视图一：供电参数 ================= */
