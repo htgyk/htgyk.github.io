@@ -160,6 +160,7 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
   <div class="tabs">
     <button class="tab active" data-view="calc"><span class="num">①</span>供电参数</button>
     <button class="tab" data-view="trans"><span class="num">②</span>变压器 &amp; 海外接线</button>
+    <button class="tab" data-view="gen"><span class="num">③</span>发电机选型</button>
   </div>
 
   <!-- ============================================================ -->
@@ -598,6 +599,134 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
     </div>
   </div>
 
+  <!-- ============================================================ -->
+  <!-- ===== 视图三：发电机选型 ===== -->
+  <!-- ============================================================ -->
+  <div id="viewGen" class="layout" hidden>
+
+    <div class="panel controls">
+      <div class="section-head">
+        <h2>机组条件</h2>
+        <span class="tiny">GENSET</span>
+      </div>
+
+      <div class="field">
+        <label>负载视在功率<small class="en-inline">LOAD kVA</small></label>
+        <div class="readonly" id="genLoad">—</div>
+        <div class="hint">取自 ① 页（含冷水机的总视在功率）。</div>
+      </div>
+
+      <div class="field">
+        <label for="genMargin">容量余量系数<small class="en-inline">MARGIN</small></label>
+        <div class="input-wrap">
+          <input id="genMargin" type="number" inputmode="decimal" min="1" max="3" step="0.05" value="1.4">
+          <span class="unit">×</span>
+        </div>
+        <div class="hint">整流性负载（激光电源）建议 ≥1.4；冷水机压缩机与激光器可能同时启动时取 1.6～2.0。</div>
+      </div>
+
+      <div class="field">
+        <label for="genVolt">机组电压制式<small class="en-inline">GENSET VOLTAGE</small></label>
+        <div class="input-wrap">
+          <select id="genVolt">
+            <option value="400" selected>400/230 V · 三相四线 50 Hz</option>
+            <option value="480">480/277 V · 三相四线 60 Hz</option>
+            <option value="208">208/120 V · 三相四线 60 Hz</option>
+            <option value="200">200 V · 三相三线 50/60 Hz（日本）</option>
+          </select>
+        </div>
+        <div class="hint">出口机组按当地电压频率订货，机组频率与设备铭牌不一致时须核对。</div>
+      </div>
+
+      <div class="field" style="margin-bottom:4px">
+        <label for="genType">机组类型<small class="en-inline">ALTERNATOR TYPE</small></label>
+        <div class="input-wrap">
+          <select id="genType">
+            <option value="pmg" selected>无刷 · 永磁励磁（PMG）</option>
+            <option value="avr">无刷 · AVR 自励</option>
+          </select>
+        </div>
+        <div class="hint">带整流/变频负载优先选 PMG，抗非线性负载与短路维持能力更强。</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel" style="margin-bottom:20px">
+        <div class="result-head">
+          <div>
+            <span class="badge gold" id="genBadge"><span class="dot"></span><span id="genBadgeText">常用功率 PRIME</span></span>
+            <div class="hero-label">推荐机组容量 <span style="letter-spacing:.4px;color:#a8b6c4">GENSET RATING</span></div>
+            <div class="hero" id="heroGen" style="color:var(--gold)">—<small>kVA</small></div>
+            <div class="hero-sub" id="heroGenSub">按标准机组档位向上取</div>
+          </div>
+          <div class="hero-col2">
+            <div class="hero-label">机组有功 / 额定电流 <span style="letter-spacing:.4px;color:#a8b6c4">kW / RATED CURRENT</span></div>
+            <div class="hero" id="heroGenKw" style="font-size:26px;color:var(--blue)">—</div>
+            <div class="hero-sub" id="heroGenKwSub">cosφ 0.8，机组额定电流按机组电压计算</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:20px">
+        <div class="metrics">
+          <div class="card gold">
+            <div class="k">选型容量<br><span style="font-weight:600;color:#c0ab88">SELECTED</span></div>
+            <div class="v" id="mGenCap">—<span class="u">kVA</span></div>
+          </div>
+          <div class="card">
+            <div class="k">计算需求<br><span style="font-weight:600;color:#a8b6c4">REQUIRED</span></div>
+            <div class="v" id="mGenReq">—<span class="u">kVA</span></div>
+          </div>
+          <div class="card">
+            <div class="k">机组有功功率<br><span style="font-weight:600;color:#a8b6c4">PRIME kW</span></div>
+            <div class="v" id="mGenKw">—<span class="u">kW</span></div>
+          </div>
+          <div class="card">
+            <div class="k">机组额定电流<br><span style="font-weight:600;color:#a8b6c4">RATED CURRENT</span></div>
+            <div class="v" id="mGenI">—<span class="u">A</span></div>
+          </div>
+          <div class="card">
+            <div class="k">负载率<br><span style="font-weight:600;color:#a8b6c4">LOAD FACTOR</span></div>
+            <div class="v" id="mGenLoad">—<span class="u">%</span></div>
+          </div>
+          <div class="card">
+            <div class="k">机组进线断路器<br><span style="font-weight:600;color:#a8b6c4">BREAKER</span></div>
+            <div class="v" id="mGenBrk" style="font-size:16px">—</div>
+          </div>
+          <div class="card">
+            <div class="k">建议机组输出<br><span style="font-weight:600;color:#a8b6c4">OUTPUT</span></div>
+            <div class="v" id="mGenVolt" style="font-size:16px">—</div>
+          </div>
+          <div class="card">
+            <div class="k">带载能力要求<br><span style="font-weight:600;color:#a8b6c4">NONLINEAR LOAD</span></div>
+            <div class="v" id="mGenNl" style="font-size:16px">—</div>
+          </div>
+        </div>
+        <div class="capbar" style="padding-top:0">
+          <div class="note" style="font-size:11px">市面常见机组容量档（kVA）：</div>
+          <div class="row" id="genRow"></div>
+        </div>
+        <div class="warn" id="genWarnBox"></div>
+      </div>
+
+      <div class="panel" style="margin-bottom:20px">
+        <div class="points">
+          <h3>发电机选型与使用要点</h3>
+          <ul id="genPts"></ul>
+        </div>
+      </div>
+
+      <div class="panel formula">
+        <h3>选型计算过程</h3>
+        <div class="eq" id="geq1"></div>
+        <div class="eq" id="geq2"></div>
+        <div class="eq" id="geq3"></div>
+        <div class="eq" id="geq4"></div>
+        <div class="note">机组容量还须按使用环境修正：海拔超过 1000 m，每升高 500 m 降容约 3%～5%；环境温度超过 40 ℃，每升高 5 ℃ 降容约 3%。长期连续运行应选常用功率（PRIME），备载（STANDBY）只允许短时过载。</div>
+      </div>
+    </div>
+  </div>
+
   <footer>
     电光效率（wall-plug efficiency）为整机输入电功率与输出光功率之比，不同厂商、不同功率段差异较大，正式报价与现场供电设计前请以激光器手册或铭牌数据复核。<br>
     水冷机型的总电流、断路器与变压器容量均已计入冷水机；风冷机型不计。本页未包含送丝机、控制柜等其他辅机功耗；海外接线须同时遵守当地电气规范与供电方要求。
@@ -659,7 +788,9 @@ document.querySelectorAll('.tab').forEach(btn=>{
     const v = btn.dataset.view;
     $('viewCalc').hidden = v !== 'calc';
     $('viewTrans').hidden = v !== 'trans';
+    $('viewGen').hidden = v !== 'gen';
     if(v === 'trans') updateTrans();
+    if(v === 'gen') updateGen();
     window.scrollTo({top:0,behavior:'smooth'});
   });
 });
@@ -798,6 +929,7 @@ function update(){
   updateBreaker(three, iPhase, pOut);
 
   if(!$('viewTrans').hidden) updateTrans();
+  if(!$('viewGen').hidden) updateGen();
 }
 
 /* ---------- 断路器选型 ---------- */
@@ -1214,10 +1346,108 @@ function drawTrans(r, need, devThree, i1, i2){
   g.innerHTML = parts.join('');
 }
 
+/* ================= 视图三：发电机选型 ================= */
+const STD_GEN = [10,15,20,25,30,40,50,63,80,100,120,150,200,250,300,350,400,500,600,800];
+
+const GEN_VOLT = {
+  '400': {uL:400, uN:230, label:'400/230 V · 50 Hz'},
+  '480': {uL:480, uN:277, label:'480/277 V · 60 Hz'},
+  '208': {uL:208, uN:120, label:'208/120 V · 60 Hz'},
+  '200': {uL:200, uN:200, label:'200 V · 三相三线'}
+};
+
+function updateGen(){
+  const key = $('genVolt').value;
+  const g = GEN_VOLT[key];
+  const k = Number($('genMargin').value) || 1.4;
+  const pmg = $('genType').value === 'pmg';
+
+  const devThree = last ? last.three : true;
+  const S = last ? last.S : 0;
+
+  $('genLoad').textContent = S > 0
+    ? fmt(S/1000,2) + ' kVA（' + (last.cool === 'water' ? '水冷' : '风冷') + '）'
+    : '—（请先在 ① 页输入参数）';
+
+  const reqKva = (S/1000) * k;
+  const pickKva = reqKva > 0 ? (STD_GEN.find(v => v >= reqKva) || STD_GEN[STD_GEN.length-1]) : 0;
+  const kW = pickKva * 0.8;
+
+  $('heroGen').innerHTML = pickKva ? fmt(pickKva,0) + '<small>kVA</small>' : '—';
+  $('heroGenSub').textContent = S > 0
+    ? '设备 ' + fmt(S/1000,2) + ' kVA × ' + fmt(k,2) + ' = ' + fmt(reqKva,1) + ' kVA → 取标准档'
+    : '请先在 ① 页完成计算';
+  $('heroGenKw').textContent = pickKva ? (fmt(kW,1) + ' kW · ' + fmt(genCurrent(),1) + ' A') : '—';
+  $('heroGenKwSub').textContent = 'cosφ 0.8，机组额定电流按机组电压计算';
+
+  function genCurrent(){
+    if(!pickKva) return 0;
+    return devThree ? pickKva*1000/(Math.sqrt(3)*g.uL) : pickKva*1000/g.uN;
+  }
+
+  $('mGenCap').innerHTML = pickKva ? fmt(pickKva,0) + '<span class="u">kVA</span>' : '—';
+  $('mGenReq').innerHTML = S > 0 ? fmt(reqKva,2) + '<span class="u">kVA</span>' : '—';
+  $('mGenKw').innerHTML  = pickKva ? fmt(kW,1) + '<span class="u">kW</span>' : '—';
+  $('mGenI').innerHTML   = pickKva ? fmt(genCurrent(),1) + '<span class="u">A</span>' : '—';
+  $('mGenLoad').innerHTML = (pickKva && S > 0) ? fmt(S/(pickKva*1000)*100,0) + '<span class="u">%</span>' : '—';
+
+  // 机组进线断路器：按机组额定电流 ×1.25
+  let brkTxt = '—';
+  if(pickKva){
+    const Id = genCurrent() * 1.25;
+    const list = devThree ? BRK_THREE : BRK_SINGLE;
+    const p = list.find(v => v >= Id);
+    brkTxt = p ? ('≥' + p + ' A ' + (devThree ? '3P' : '2P')) : ('≥' + Math.ceil(Id/50)*50 + ' A 塑壳');
+  }
+  $('mGenBrk').textContent = brkTxt;
+  $('mGenVolt').textContent = g.label;
+  $('mGenNl').textContent = pmg ? 'PMG 励磁，可承受' : 'AVR 自励，需降容';
+
+  $('genRow').innerHTML = STD_GEN.map(v =>
+    '<span class="chip' + (v === pickKva ? ' on' : '') + '">' + v + '</span>'
+  ).join('');
+
+  // 要点
+  const pts = [];
+  pts.push('<b>容量口径</b>：发电机按视在功率（kVA）订货，机组铭牌 cosφ 通常为 0.8，' + (pickKva ? '故 ' + fmt(pickKva,0) + ' kVA ≈ ' + fmt(kW,1) + ' kW 有功' : '选型时不要用 kW 直接对比') + '。');
+  if(pmg){
+    pts.push('<b>励磁方式</b>：激光电源是整流性负载，谐波电流大、功率因数接近 1 但波形畸变，建议选 PMG 永磁励磁机组，电压畸变与短路电流维持能力明显优于普通 AVR 自励。');
+  }else{
+    pts.push('<b>励磁方式</b>：AVR 自励机组带整流负载时波形畸变较大，容量建议再放一档，并核对厂家给出的非线性负载允许比例（多数为 30%～50%）。');
+  }
+  pts.push('<b>启动冲击</b>：' + (last && last.cool === 'water'
+    ? '水冷机压缩机启动电流可达额定 3～6 倍，若与激光器同时上电，余量应取 1.6～2.0，或给冷水机加软启动/错峰启动。'
+    : '风冷机型冲击主要来自激光电源电容充电，合闸瞬时可达额定 3～5 倍，余量建议 ≥1.4。'));
+  if(!devThree){
+    pts.push('<b>单相负载</b>：设备为单相 220 V，接三相机组时单相负荷不得超过机组容量的 1/3，并做相间平衡；长期单相运行建议直接选单相机组。');
+  }
+  pts.push('<b>接地形式</b>：机组中性点接地方式（TN-S / TT）须与设备接地和漏电保护匹配；移动式机组建议配隔离变压器或 30 mA 漏保。');
+  pts.push('<b>环境修正</b>：海拔 ＞1000 m 每 500 m 降容 3%～5%；环温 ＞40 ℃ 每 5 ℃ 降容 3%；连续生产选 PRIME 功率，STANDBY 只允许短时过载。');
+  $('genPts').innerHTML = pts.map(p => '<li>' + p + '</li>').join('');
+
+  // 公式
+  $('geq1').innerHTML = 'S<sub>需</sub> = S<sub>负载</sub> × 余量 = ' + (S>0 ? fmt(S/1000,2) + ' × ' + fmt(k,2) : '—') + ' = <span class="res">' + (S>0 ? fmt(reqKva,2) : '—') + ' kVA</span>';
+  $('geq2').innerHTML = 'S<sub>机组</sub> = 向上取标准档 = <span class="res">' + (pickKva ? fmt(pickKva,0) + ' kVA' : '—') + '</span>';
+  $('geq3').innerHTML = 'P<sub>机组</sub> = S<sub>机组</sub> × cosφ = ' + (pickKva ? fmt(pickKva,0) + ' × 0.8 = <span class="res">' + fmt(kW,1) + ' kW</span>' : '—');
+  $('geq4').innerHTML = 'I<sub>机组</sub> = S<sub>机组</sub> ÷ ' + (devThree ? '(√3 × ' + fmt(g.uL,0) + ')' : fmt(g.uN,0)) + ' = <span class="res">' + (pickKva ? fmt(genCurrent(),1) + ' A' : '—') + '</span>';
+
+  // 提示
+  const warns = [];
+  if(pickKva && S > 0 && S/(pickKva*1000) < 0.5) warns.push('负载率仅 ' + fmt(S/(pickKva*1000)*100,0) + '%，机组长期轻载易积碳（柴油机低于 30% 负载会湿堆），可考虑小一档或并机。');
+  if(pickKva && S > 0 && S/(pickKva*1000) > 0.85) warns.push('负载率 ' + fmt(S/(pickKva*1000)*100,0) + '%，已接近机组满载，长时间连续运行建议再放大一档。');
+  if(!devThree) warns.push('单相设备用三相机组时，实际可用容量只有 1/3，请按单相容量重新核对。');
+  if(k < 1.4) warns.push('余量系数低于 1.4，整流性负载叠加冷水机启动时容易造成机组频率/电压跌落，建议提高。');
+  const gw = $('genWarnBox');
+  if(gw){ gw.classList.toggle('show', warns.length > 0); gw.innerHTML = warns.map(w => '· ' + w).join('<br>'); }
+}
+
 /* ================= 初始化 ================= */
 $('region').addEventListener('change', updateTrans);
 $('margin').addEventListener('input', updateTrans);
 $('freq').addEventListener('change', updateTrans);
+$('genMargin').addEventListener('input', updateGen);
+$('genVolt').addEventListener('change', updateGen);
+$('genType').addEventListener('change', updateGen);
 
 syncEff();
 update();
