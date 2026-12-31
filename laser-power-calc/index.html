@@ -5,141 +5,162 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <title>汉腾连续设备供电参数计算器 | Hanteng CW Laser Power Calculator</title>
-<meta name="theme-color" content="#edf3fa" />
+<meta name="theme-color" content="#f2f1ed" />
 <style>
 :root{
-  --bg:#f4f7fb;--panel:#fff;--panel2:#f8fafc;--line:#dce4ee;--text:#17283b;--muted:#68798e;
-  --blue:#1677b8;--cyan:#159eb2;--gold:#b97808;--red:#e9232d;--green:#20a56f;--purple:#6b5bd2;
-  --shadow:0 10px 30px rgba(25,48,75,.08);
+  --bg:#f2f1ed;--paper:#f2f1ed;--panel:#fff;--panel2:#fbfaf7;
+  --line:#e4e2dc;--line-strong:#d2cfc6;
+  --ink:#1c1c1a;--text:#1c1c1a;--muted:#6e6b63;--faint:#8d8a81;
+  --accent:#c2410c;--accent-soft:#f7eee7;
+  --gold:#a1620a;--red:#b3352b;--green:#2f6b4f;--blue:#1c1c1a;--cyan:#6e6b63;--purple:#57565e;
+  --shadow:none;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);
-  font-family:Inter,"PingFang SC","Microsoft YaHei",Arial,sans-serif;min-height:100vh}
-.app{max-width:1500px;margin:0 auto;padding:26px 28px 34px}
+  font-family:"Inter","Helvetica Neue","PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;min-height:100vh}
+.app{max-width:1440px;margin:0 auto;padding:34px 36px 44px}
 
 /* ---------- 顶栏 ---------- */
-.topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:18px;flex-wrap:wrap}
-.brandtext .eyebrow{font-size:12px;letter-spacing:2px;color:var(--blue);font-weight:700}
-.brandtext h1{margin:4px 0 0;font-size:25px;letter-spacing:.4px}
-.brandtext p{margin:5px 0 0;color:var(--muted);font-size:13px}
-.topnote{color:#74849a;font-size:12px;text-align:right;line-height:1.7;max-width:380px}
+.topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;
+  padding-bottom:22px;margin-bottom:0;border-bottom:1px solid var(--line-strong);flex-wrap:wrap}
+.brandtext .eyebrow{font-size:10.5px;letter-spacing:2.6px;color:var(--faint);font-weight:600}
+.brandtext h1{margin:9px 0 0;font-size:30px;font-weight:600;letter-spacing:-.7px;line-height:1.18}
+.brandtext p{margin:9px 0 0;color:var(--muted);font-size:13px;letter-spacing:.1px}
+.topnote{color:var(--faint);font-size:11.5px;text-align:right;line-height:1.85;max-width:330px}
 
 /* ---------- 视图切换 ---------- */
-.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
-.tab{border:1px solid #e1e8f0;background:#fff;color:#68798e;padding:11px 18px;border-radius:12px;
-  font-size:13.5px;font-weight:700;cursor:pointer;transition:.18s;font-family:inherit}
-.tab:hover{border-color:#cfe5f6;color:var(--blue)}
-.tab.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 18px rgba(22,119,184,.22)}
-.tab .num{display:inline-block;font-size:11px;opacity:.7;margin-right:6px}
+.tabs{display:flex;gap:30px;margin:0 0 26px;border-bottom:1px solid var(--line)}
+.tab{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--faint);
+  padding:16px 0 14px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;
+  margin-bottom:-1px;letter-spacing:.2px;transition:color .16s,border-color .16s}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .num{display:inline-block;font-size:10.5px;color:var(--accent);margin-right:8px;
+  font-variant-numeric:tabular-nums;letter-spacing:.6px}
 
 /* ---------- 布局 ---------- */
-.layout{display:grid;grid-template-columns:400px minmax(0,1fr);gap:20px;align-items:start}
-.panel{background:var(--panel);border:1px solid #e1e8f0;border-radius:18px;box-shadow:var(--shadow)}
-.controls{padding:20px}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.section-head h2{font-size:16px;margin:0;color:#1d3045}
-.tiny{font-size:11px;color:#8a98a9;letter-spacing:.5px}
+.layout{display:grid;grid-template-columns:388px minmax(0,1fr);gap:22px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:none}
+.controls{padding:22px}
+.section-head{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.section-head h2{font-size:13.5px;margin:0;color:var(--ink);font-weight:600;letter-spacing:.1px}
+.tiny{font-size:9.5px;color:var(--faint);letter-spacing:1.2px;text-transform:uppercase}
 
 /* ---------- 表单 ---------- */
-.field{margin-bottom:15px}
+.field{margin-bottom:18px}
 .field label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
-  font-size:12.5px;color:#58708a;font-weight:600;margin-bottom:6px}
-.field .en-inline{font-size:9.5px;color:#9aaaba;letter-spacing:.6px;font-weight:600;margin-left:6px}
-.input-wrap{display:flex;align-items:center;gap:8px}
+  font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:7px;letter-spacing:.3px}
+.field .en-inline{font-size:8.5px;color:var(--faint);letter-spacing:1px;font-weight:500;margin-left:6px}
+.input-wrap{display:flex;align-items:center;gap:10px}
 input[type=number],select{
-  width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fbfdff;
-  font-size:15px;font-weight:600;color:var(--text);outline:none;font-variant-numeric:tabular-nums;
-  transition:border-color .15s,box-shadow .15s;appearance:none;font-family:inherit;
+  width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:7px;background:var(--panel);
+  font-size:14.5px;font-weight:600;color:var(--ink);outline:none;font-variant-numeric:tabular-nums;
+  transition:border-color .15s;appearance:none;font-family:inherit;
 }
-input[type=number]:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(22,119,184,.12)}
-.unit{min-width:56px;text-align:right;font-size:12px;color:#8a98a9;font-weight:600}
-select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%2368798e' stroke-width='1.6' stroke-linecap='round'/></svg>");
-  background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;cursor:pointer}
-.hint{font-size:11px;color:#8a98a9;margin-top:5px;line-height:1.55}
-.divider{height:1px;background:#eef3f8;margin:18px 0}
-.grp-title{font-size:11px;letter-spacing:1.2px;color:#8a98a9;font-weight:700;margin:0 0 10px}
-.readonly{padding:11px 12px;border:1px dashed #d8e2ee;border-radius:10px;background:#fafcfe;
-  font-size:14px;font-weight:700;color:#3c5872}
+input[type=number]:hover,select:hover{border-color:#bdb9af}
+input[type=number]:focus,select:focus{border-color:var(--ink)}
+.unit{min-width:52px;text-align:right;font-size:11px;color:var(--faint);font-weight:600}
+select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='11' height='7'><path d='M1 1l4.5 4.5 4.5-4.5' fill='none' stroke='%236e6b63' stroke-width='1.4' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;cursor:pointer}
+.hint{font-size:11px;color:var(--faint);margin-top:6px;line-height:1.6}
+.divider{height:1px;background:var(--line);margin:20px 0}
+.grp-title{font-size:9.5px;letter-spacing:1.8px;color:var(--faint);font-weight:600;margin:0 0 12px;text-transform:uppercase}
+.readonly{padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);
+  font-size:13.5px;font-weight:600;color:var(--ink)}
 
-.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f0f4f8;padding:5px;border:1px solid #e1e8f0;border-radius:12px}
-.mode-switch button{border:0;border-radius:8px;background:transparent;color:#68798e;padding:10px 8px;
-  font-weight:700;cursor:pointer;font-family:inherit;font-size:13px;transition:.18s}
-.mode-switch button.active{background:#fff;color:var(--blue);box-shadow:0 2px 8px rgba(25,48,75,.1)}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--panel2);padding:3px;
+  border:1px solid var(--line);border-radius:8px}
+.mode-switch button{border:0;border-radius:6px;background:transparent;color:var(--muted);padding:9px 8px;
+  font-weight:600;cursor:pointer;font-family:inherit;font-size:12.5px;transition:.16s}
+.mode-switch button.active{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(28,28,26,.07)}
 
 /* ---------- 结果头 ---------- */
-.result-head{padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
-.badge{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
-  font-size:12px;font-weight:700;letter-spacing:.4px;background:#eef6fd;color:var(--blue);border:1px solid #cfe5f6}
-.badge.three{background:#fdf1f2;color:var(--red);border-color:#f7d4d7}
-.badge.gold{background:#fffaf0;color:var(--gold);border-color:#f0e2c4}
-.badge.green{background:#effaf4;color:var(--green);border-color:#c8ebd9}
-.badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
-.hero-label{font-size:11px;color:#8a98a9;letter-spacing:.6px;font-weight:700;margin:10px 0 2px}
-.hero{font-size:42px;font-weight:800;letter-spacing:-1px;line-height:1.05;color:var(--blue);
+.result-head{padding:24px 24px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:22px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:4px 9px;border-radius:4px;
+  font-size:10px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;
+  background:transparent;color:var(--muted);border:1px solid var(--line-strong)}
+.badge.three{background:#fbf1ef;color:var(--red);border-color:#ead4cf}
+.badge.gold{background:#fbf6ec;color:var(--gold);border-color:#e7ddc7}
+.badge.green{background:#f2f6f3;color:var(--green);border-color:#d5e0d8}
+.badge .dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.hero-label{font-size:10px;color:var(--faint);letter-spacing:1.1px;font-weight:600;
+  text-transform:uppercase;margin:15px 0 3px}
+.hero{font-size:40px;font-weight:600;letter-spacing:-1.8px;line-height:1.04;color:var(--ink);
   font-variant-numeric:tabular-nums}
-.hero small{font-size:16px;font-weight:700;margin-left:4px;color:#7d90a6}
-.hero-sub{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.6}
-.hero-col2{border-left:1px solid #eef3f8;padding-left:20px}
+.hero small{font-size:15px;font-weight:500;margin-left:6px;color:var(--faint);letter-spacing:0}
+.hero-sub{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7}
+.hero-col2{border-left:1px solid var(--line);padding-left:22px}
 
-/* ---------- 图 ---------- */
-.diagram{padding:14px 18px 18px}
-.diagram-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;gap:12px;flex-wrap:wrap}
-.diagram-head .cn{font-size:13.5px;font-weight:700;color:#1d3045}
-.diagram-head .en{font-size:9.5px;letter-spacing:.8px;color:#9aaaba;font-weight:700;margin-left:8px}
+/* ---------- 接线图 ---------- */
+.diagram{padding:16px 20px 20px}
+.diagram-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;gap:12px;flex-wrap:wrap}
+.diagram-head .cn{font-size:12.5px;font-weight:600;color:var(--ink);letter-spacing:.1px}
+.diagram-head .en{font-size:9px;letter-spacing:1.1px;color:var(--faint);font-weight:600;margin-left:8px;text-transform:uppercase}
 svg.wire{width:100%;height:auto;display:block}
 
 /* ---------- 指标卡 ---------- */
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:18px 18px 20px}
-.card{background:var(--panel2);border:1px solid #eef3f8;border-radius:13px;padding:12px 13px}
-.card .k{font-size:10.5px;color:#8a98a9;font-weight:700;letter-spacing:.4px;line-height:1.4;min-height:28px}
-.card .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.4px;margin-top:2px}
-.card .u{font-size:11px;color:#93a3b4;font-weight:600;margin-left:3px}
-.card.hl{background:#f4f9fe;border-color:#d8e9f7}
-.card.hl .v{color:var(--blue)}
-.card.gold{background:#fffdf6;border-color:#f0e2c4}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:18px 20px 20px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 13px}
+.card .k{font-size:9.5px;color:var(--faint);font-weight:600;letter-spacing:.7px;line-height:1.5;
+  min-height:28px;text-transform:uppercase}
+.card .v{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.7px;margin-top:3px;color:var(--ink)}
+.card .u{font-size:10.5px;color:var(--faint);font-weight:500;margin-left:3px;letter-spacing:0}
+.card.hl{background:#fff;border-color:var(--line-strong);border-left:2px solid var(--accent)}
+.card.hl .v{color:var(--accent)}
+.card.gold{background:#fff;border-color:var(--line-strong);border-left:2px solid var(--gold)}
 .card.gold .v{color:var(--gold)}
 
 /* ---------- 公式 ---------- */
-.formula{padding:18px 20px 20px}
-.formula h3{font-size:13px;margin:0 0 12px;color:#1d3045}
-.eq{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:13px;line-height:2.1;
-  color:#2b3f55;background:#fafcfe;border:1px solid #eef3f8;border-radius:11px;padding:12px 14px;margin-bottom:10px;
-  overflow-x:auto;white-space:nowrap}
-.eq b{color:var(--blue);font-weight:700}
-.eq .res{color:var(--red);font-weight:700}
-.note{font-size:11.5px;color:#8a98a9;line-height:1.7}
-.warn{display:none;margin:0 20px 16px;padding:11px 14px;border-radius:11px;font-size:12.5px;line-height:1.65;
-  background:#fff8ec;border:1px solid #f6e0bc;color:#8a5a12}
+.formula{padding:20px 22px 22px}
+.formula h3{font-size:11px;margin:0 0 14px;color:var(--muted);font-weight:600;
+  letter-spacing:1.2px;text-transform:uppercase}
+.eq{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:12.5px;line-height:1.95;
+  color:var(--text);background:transparent;border:0;border-left:2px solid var(--line);
+  border-radius:0;padding:7px 0 7px 14px;margin-bottom:6px;overflow-x:auto;white-space:nowrap}
+.eq b{color:var(--ink);font-weight:600}
+.eq .res{color:var(--accent);font-weight:600}
+.note{font-size:11px;color:var(--faint);line-height:1.8}
+.warn{display:none;margin:0 22px 20px;padding:12px 14px;border-radius:7px;font-size:12px;line-height:1.75;
+  background:#fbf3ee;border:1px solid #eddccf;border-left:2px solid var(--accent);color:#8a4a29}
 .warn.show{display:block}
-footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:center}
+footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:var(--faint);
+  font-size:10.5px;line-height:1.95;text-align:left}
 
 /* ---------- 接线要点 ---------- */
-.points{padding:6px 20px 20px}
-.points h3{font-size:13px;margin:14px 0 10px;color:#1d3045}
-.points ul{margin:0;padding-left:18px}
-.points li{font-size:12.8px;line-height:1.85;color:#40566e;margin-bottom:7px}
-.points li b{color:#1d3045}
-.points li .code{font-family:Consolas,monospace;background:#f4f7fb;border-radius:5px;padding:1px 5px;font-size:12px;color:#1677b8}
+.points{padding:6px 22px 22px}
+.points h3{font-size:11px;margin:16px 0 10px;color:var(--muted);font-weight:600;
+  letter-spacing:1.2px;text-transform:uppercase}
+.points ul{margin:0;padding-left:16px}
+.points li{font-size:12.5px;line-height:1.85;color:#3f3d38;margin-bottom:7px}
+.points li b{color:var(--ink);font-weight:600}
+.points li .code{font-family:Consolas,monospace;background:var(--panel2);border:1px solid var(--line);
+  border-radius:4px;padding:1px 5px;font-size:11.5px;color:var(--accent)}
 
 /* ---------- 容量档 ---------- */
-.capbar{padding:0 20px 20px}
-.capbar .row{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
-.chip{padding:6px 11px;border-radius:999px;border:1px solid #e1e8f0;background:#fff;
-  font-size:12px;font-weight:700;color:#7d90a6;font-variant-numeric:tabular-nums}
-.chip.on{background:#fffaf0;border-color:#e8c98f;color:var(--gold);box-shadow:0 3px 10px rgba(185,120,8,.12)}
+.capbar{padding:0 22px 22px}
+.capbar .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chip{padding:5px 10px;border-radius:5px;border:1px solid var(--line-strong);background:var(--panel);
+  font-size:11.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#f7f6f2}
 
 @media (max-width:1080px){
   .layout{grid-template-columns:1fr}
   .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
   .result-head{grid-template-columns:1fr}
-  .hero-col2{border-left:0;padding-left:0;border-top:1px solid #eef3f8;padding-top:14px}
+  .hero-col2{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px}
   .topnote{text-align:left}
+  .tabs{gap:22px}
 }
 @media (max-width:560px){
-  .app{padding:18px 14px 26px}
-  .hero{font-size:34px}
-  .tab{padding:9px 13px;font-size:12.5px}
+  .app{padding:22px 16px 30px}
+  .brandtext h1{font-size:23px}
+  .hero{font-size:31px}
+  .tab{padding:13px 0 11px;font-size:12.5px}
 }
+
 </style>
 </head>
 <body>
@@ -149,7 +170,7 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
     <div class="brandtext">
       <div class="eyebrow">HANTENG CW LASER · POWER SUPPLY &amp; TRANSFORMER</div>
       <h1>汉腾连续设备供电参数计算器</h1>
-      <p>选光功率 + 冷却方式 → 判单相/三相 → 出电压、电流、功率 → 选断路器、变压器</p>
+      <p>选光功率 + 冷却方式 → 判单相/三相 → 出电压、电流、功率 → 选断路器、稳压器、变压器、发电机</p>
     </div>
     <div class="topnote">
       判定规则：额定光功率 ≤ 2000 W 按单相 220 V，&gt; 2000 W 按三相 380 V。<br>
@@ -259,12 +280,12 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
         <div class="result-head">
           <div>
             <span class="badge" id="phaseBadge"><span class="dot"></span><span id="phaseText">单相 220 V</span></span>
-            <div class="hero-label">相电流 / 单相电流 <span style="letter-spacing:.4px;color:#a8b6c4">PHASE CURRENT</span></div>
+            <div class="hero-label">相电流 / 单相电流 <span style="letter-spacing:.4px;color:#8d8a81">PHASE CURRENT</span></div>
             <div class="hero" id="heroCurrent">—<small>A</small></div>
             <div class="hero-sub" id="heroCurrentSub">每相承担电流</div>
           </div>
           <div class="hero-col2">
-            <div class="hero-label">总输入电功率（含冷水机） <span style="letter-spacing:.4px;color:#a8b6c4">TOTAL INPUT</span></div>
+            <div class="hero-label">总输入电功率（含冷水机） <span style="letter-spacing:.4px;color:#8d8a81">TOTAL INPUT</span></div>
             <div class="hero" id="heroPower" style="color:var(--gold)">—<small>kW</small></div>
             <div class="hero-sub" id="heroPowerSub">光功率 ÷ 电光效率 + 冷水机</div>
           </div>
@@ -283,18 +304,18 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
           <svg class="wire" viewBox="0 0 1000 340" role="img" aria-label="供电接线示意图">
             <defs>
               <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M0 0L10 5L0 10z" fill="#8fa2b6"/>
+                <path d="M0 0L10 5L0 10z" fill="#b3b0a6"/>
               </marker>
             </defs>
-            <rect x="70" y="86" width="112" height="170" rx="14" fill="#f4f9fe" stroke="#cfe5f6"/>
-            <text x="126" y="150" text-anchor="middle" font-size="15" font-weight="700" fill="#1677b8" id="srcLabel1">220 V</text>
-            <text x="126" y="172" text-anchor="middle" font-size="10.5" fill="#8fa2b6" id="srcLabel2">SINGLE PHASE</text>
-            <text x="126" y="196" text-anchor="middle" font-size="10.5" fill="#8fa2b6" id="srcLabel3">L / N</text>
+            <rect x="70" y="86" width="112" height="170" rx="14" fill="#fbfaf7" stroke="#d2cfc6"/>
+            <text x="126" y="150" text-anchor="middle" font-size="15" font-weight="700" fill="#c2410c" id="srcLabel1">220 V</text>
+            <text x="126" y="172" text-anchor="middle" font-size="10.5" fill="#b3b0a6" id="srcLabel2">SINGLE PHASE</text>
+            <text x="126" y="196" text-anchor="middle" font-size="10.5" fill="#b3b0a6" id="srcLabel3">L / N</text>
 
-            <rect x="806" y="86" width="112" height="170" rx="14" fill="#fffdf6" stroke="#f0e2c4"/>
-            <text x="862" y="150" text-anchor="middle" font-size="15" font-weight="700" fill="#b97808" id="loadLabel1">1000 W</text>
-            <text x="862" y="172" text-anchor="middle" font-size="10.5" fill="#b39a72" id="loadLabel2">LASER</text>
-            <text x="862" y="196" text-anchor="middle" font-size="10.5" fill="#b39a72" id="loadLabel3">η 30%</text>
+            <rect x="806" y="86" width="112" height="170" rx="14" fill="#fdfaf3" stroke="#e7ddc7"/>
+            <text x="862" y="150" text-anchor="middle" font-size="15" font-weight="700" fill="#a1620a" id="loadLabel1">1000 W</text>
+            <text x="862" y="172" text-anchor="middle" font-size="10.5" fill="#a98a5f" id="loadLabel2">LASER</text>
+            <text x="862" y="196" text-anchor="middle" font-size="10.5" fill="#a98a5f" id="loadLabel3">η 30%</text>
 
             <g id="wires"></g>
           </svg>
@@ -305,43 +326,43 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
       <div class="panel">
         <div class="metrics">
           <div class="card hl">
-            <div class="k">总输入有功（含冷水机）<br><span style="font-weight:600;color:#a8b6c4">TOTAL ACTIVE</span></div>
+            <div class="k">总输入有功（含冷水机）<br><span style="font-weight:600;color:#8d8a81">TOTAL ACTIVE</span></div>
             <div class="v" id="mP">—<span class="u">kW</span></div>
           </div>
           <div class="card">
-            <div class="k">激光器电功率<br><span style="font-weight:600;color:#a8b6c4">LASER INPUT</span></div>
+            <div class="k">激光器电功率<br><span style="font-weight:600;color:#8d8a81">LASER INPUT</span></div>
             <div class="v" id="mPLaser">—<span class="u">kW</span></div>
           </div>
           <div class="card">
-            <div class="k">冷水机功率<br><span style="font-weight:600;color:#a8b6c4">CHILLER</span></div>
+            <div class="k">冷水机功率<br><span style="font-weight:600;color:#8d8a81">CHILLER</span></div>
             <div class="v" id="mPChiller">—<span class="u">kW</span></div>
           </div>
           <div class="card">
-            <div class="k">视在功率<br><span style="font-weight:600;color:#a8b6c4">APPARENT POWER</span></div>
+            <div class="k">视在功率<br><span style="font-weight:600;color:#8d8a81">APPARENT POWER</span></div>
             <div class="v" id="mS">—<span class="u">kVA</span></div>
           </div>
           <div class="card">
-            <div class="k">无功功率<br><span style="font-weight:600;color:#a8b6c4">REACTIVE POWER</span></div>
+            <div class="k">无功功率<br><span style="font-weight:600;color:#8d8a81">REACTIVE POWER</span></div>
             <div class="v" id="mQ">—<span class="u">kvar</span></div>
           </div>
           <div class="card">
-            <div class="k">每相功率<br><span style="font-weight:600;color:#a8b6c4">PER PHASE</span></div>
+            <div class="k">每相功率<br><span style="font-weight:600;color:#8d8a81">PER PHASE</span></div>
             <div class="v" id="mPer">—<span class="u">kW</span></div>
           </div>
           <div class="card">
-            <div class="k">线电流<br><span style="font-weight:600;color:#a8b6c4">LINE CURRENT</span></div>
+            <div class="k">线电流<br><span style="font-weight:600;color:#8d8a81">LINE CURRENT</span></div>
             <div class="v" id="mLine">—<span class="u">A</span></div>
           </div>
           <div class="card">
-            <div class="k">相电流<br><span style="font-weight:600;color:#a8b6c4">PHASE CURRENT</span></div>
+            <div class="k">相电流<br><span style="font-weight:600;color:#8d8a81">PHASE CURRENT</span></div>
             <div class="v" id="mPhase">—<span class="u">A</span></div>
           </div>
           <div class="card">
-            <div class="k">参考设计电流（×1.25）<br><span style="font-weight:600;color:#a8b6c4">DESIGN MARGIN</span></div>
+            <div class="k">参考设计电流（×1.25）<br><span style="font-weight:600;color:#8d8a81">DESIGN MARGIN</span></div>
             <div class="v" id="mDesign">—<span class="u">A</span></div>
           </div>
           <div class="card">
-            <div class="k">供电制式<br><span style="font-weight:600;color:#a8b6c4">SUPPLY TYPE</span></div>
+            <div class="k">供电制式<br><span style="font-weight:600;color:#8d8a81">SUPPLY TYPE</span></div>
             <div class="v" id="mType" style="font-size:17px">—</div>
           </div>
         </div>
@@ -352,12 +373,12 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
         <div class="result-head">
           <div>
             <span class="badge green" id="brBadge"><span class="dot"></span><span id="brBadgeText">微型断路器 MCB</span></span>
-            <div class="hero-label">推荐断路器<span style="letter-spacing:.4px;color:#a8b6c4">  CIRCUIT BREAKER</span></div>
+            <div class="hero-label">推荐断路器<span style="letter-spacing:.4px;color:#8d8a81">  CIRCUIT BREAKER</span></div>
             <div class="hero" id="brHero" style="color:var(--green)">—</div>
             <div class="hero-sub" id="brHeroSub">按计算电流 ×1.25 就近取市面标准规格</div>
           </div>
           <div class="hero-col2">
-            <div class="hero-label">脱扣曲线 · 极数<span style="letter-spacing:.4px;color:#a8b6c4">  CURVE · POLES</span></div>
+            <div class="hero-label">脱扣曲线 · 极数<span style="letter-spacing:.4px;color:#8d8a81">  CURVE · POLES</span></div>
             <div class="hero" id="brCurve" style="font-size:26px;color:var(--blue)">—</div>
             <div class="hero-sub" id="brCurveSub"></div>
           </div>
@@ -367,35 +388,35 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
       <div class="panel" style="margin-top:20px">
         <div class="metrics">
           <div class="card hl">
-            <div class="k">计算电流<br><span style="font-weight:600;color:#a8b6c4">CALCULATED</span></div>
+            <div class="k">计算电流<br><span style="font-weight:600;color:#8d8a81">CALCULATED</span></div>
             <div class="v" id="brI">—<span class="u">A</span></div>
           </div>
           <div class="card">
-            <div class="k">选型电流（×1.25）<br><span style="font-weight:600;color:#a8b6c4">DESIGN</span></div>
+            <div class="k">选型电流（×1.25）<br><span style="font-weight:600;color:#8d8a81">DESIGN</span></div>
             <div class="v" id="brId">—<span class="u">A</span></div>
           </div>
           <div class="card">
-            <div class="k">壳架等级<br><span style="font-weight:600;color:#a8b6c4">FRAME</span></div>
+            <div class="k">壳架等级<br><span style="font-weight:600;color:#8d8a81">FRAME</span></div>
             <div class="v" id="brFrame" style="font-size:15px;line-height:1.35">—</div>
           </div>
           <div class="card">
-            <div class="k">额定分断能力 Icu<br><span style="font-weight:600;color:#a8b6c4">BREAKING CAPACITY</span></div>
+            <div class="k">额定分断能力 Icu<br><span style="font-weight:600;color:#8d8a81">BREAKING CAPACITY</span></div>
             <div class="v" id="brIcu" style="font-size:18px">—</div>
           </div>
           <div class="card">
-            <div class="k">剩余电流保护<br><span style="font-weight:600;color:#a8b6c4">RCD</span></div>
+            <div class="k">剩余电流保护<br><span style="font-weight:600;color:#8d8a81">RCD</span></div>
             <div class="v" id="brRcd" style="font-size:15px;line-height:1.35">—</div>
           </div>
           <div class="card">
-            <div class="k">参考线径（铜）<br><span style="font-weight:600;color:#a8b6c4">CABLE (REF.)</span></div>
+            <div class="k">参考线径（铜）<br><span style="font-weight:600;color:#8d8a81">CABLE (REF.)</span></div>
             <div class="v" id="brCable">—<span class="u">mm²</span></div>
           </div>
           <div class="card">
-            <div class="k">极数形式<br><span style="font-weight:600;color:#a8b6c4">POLES</span></div>
+            <div class="k">极数形式<br><span style="font-weight:600;color:#8d8a81">POLES</span></div>
             <div class="v" id="brPole" style="font-size:16px">—</div>
           </div>
           <div class="card">
-            <div class="k">推荐型号示例<br><span style="font-weight:600;color:#a8b6c4">EXAMPLE</span></div>
+            <div class="k">推荐型号示例<br><span style="font-weight:600;color:#8d8a81">EXAMPLE</span></div>
             <div class="v" id="brModel" style="font-size:15px;line-height:1.35">—</div>
           </div>
         </div>
@@ -403,6 +424,69 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
           <div class="note" style="font-size:11px">市面常见额定电流档（A）：</div>
           <div class="row" id="brRow"></div>
           <div class="note" style="margin-top:12px" id="brNote"></div>
+        </div>
+      </div>
+
+      <!-- ===== 稳压器选型 ===== -->
+      <div class="panel" style="margin-top:20px">
+        <div class="result-head">
+          <div>
+            <span class="badge" id="stBadge"><span class="dot"></span><span id="stBadgeText">伺服式稳压器 AVR</span></span>
+            <div class="hero-label">推荐稳压器容量 <span style="letter-spacing:.4px;color:#8d8a81">VOLTAGE STABILIZER</span></div>
+            <div class="hero" id="stHero">—<small>kVA</small></div>
+            <div class="hero-sub" id="stHeroSub">设备视在功率 × 余量，与同功率档现场经验下限取大值</div>
+          </div>
+          <div class="hero-col2">
+            <div class="hero-label">参考型号 <span style="letter-spacing:.4px;color:#8d8a81">MODEL</span></div>
+            <div class="hero" id="stModel" style="font-size:23px;letter-spacing:-.8px">—</div>
+            <div class="hero-sub" id="stModelSub">上海冠多 TND（单相）/ TNS（三相）系列</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:20px">
+        <div class="metrics">
+          <div class="card">
+            <div class="k">设备视在功率<br><span style="font-weight:600;color:#8d8a81">LOAD (kVA)</span></div>
+            <div class="v" id="stS">—<span class="u">kVA</span></div>
+          </div>
+          <div class="card">
+            <div class="k">计算容量（×余量）<br><span style="font-weight:600;color:#8d8a81">CALCULATED</span></div>
+            <div class="v" id="stCalc">—<span class="u">kVA</span></div>
+          </div>
+          <div class="card">
+            <div class="k">经验下限<br><span style="font-weight:600;color:#8d8a81">FIELD MIN.</span></div>
+            <div class="v" id="stFloor">—<span class="u">kVA</span></div>
+          </div>
+          <div class="card hl">
+            <div class="k">选定容量<br><span style="font-weight:600;color:#8d8a81">SELECTED</span></div>
+            <div class="v" id="stSel">—<span class="u">kVA</span></div>
+          </div>
+          <div class="card">
+            <div class="k">负载率<br><span style="font-weight:600;color:#8d8a81">UTILIZATION</span></div>
+            <div class="v" id="stLoad">—<span class="u">%</span></div>
+          </div>
+          <div class="card">
+            <div class="k">稳压器输入电流<br><span style="font-weight:600;color:#8d8a81">I IN</span></div>
+            <div class="v" id="stIin">—<span class="u">A</span></div>
+          </div>
+          <div class="card">
+            <div class="k">输出侧电流<br><span style="font-weight:600;color:#8d8a81">I OUT</span></div>
+            <div class="v" id="stIout">—<span class="u">A</span></div>
+          </div>
+          <div class="card">
+            <div class="k">输入范围 · 输出精度<br><span style="font-weight:600;color:#8d8a81">RANGE · ACC.</span></div>
+            <div class="v" id="stRange" style="font-size:13px;line-height:1.5">—</div>
+          </div>
+        </div>
+        <div class="capbar" style="padding-top:0">
+          <div class="note" style="font-size:11px">市面常见容量档（kVA）：</div>
+          <div class="row" id="stRow"></div>
+          <div class="input-wrap" style="max-width:190px;margin-top:14px">
+            <input id="stMargin" type="number" inputmode="decimal" min="1" max="4" step="0.1" value="1.6" oninput="update()">
+            <span class="unit">× 余量</span>
+          </div>
+          <div class="note" style="margin-top:12px" id="stNote"></div>
         </div>
       </div>
 
@@ -490,12 +574,12 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
         <div class="result-head">
           <div>
             <span class="badge gold" id="trBadge"><span class="dot"></span><span id="trBadgeText">无需变压器</span></span>
-            <div class="hero-label">建议变压器容量 <span style="letter-spacing:.4px;color:#a8b6c4">TRANSFORMER RATING</span></div>
+            <div class="hero-label">建议变压器容量 <span style="letter-spacing:.4px;color:#8d8a81">TRANSFORMER RATING</span></div>
             <div class="hero" id="heroKva" style="color:var(--gold)">—<small>kVA</small></div>
             <div class="hero-sub" id="heroKvaSub">按标准容量档向上取</div>
           </div>
           <div class="hero-col2">
-            <div class="hero-label">变比 / 接线组别 <span style="letter-spacing:.4px;color:#a8b6c4">RATIO / VECTOR GROUP</span></div>
+            <div class="hero-label">变比 / 接线组别 <span style="letter-spacing:.4px;color:#8d8a81">RATIO / VECTOR GROUP</span></div>
             <div class="hero" id="heroRatio" style="font-size:26px;color:var(--blue)">—</div>
             <div class="hero-sub" id="heroRatioSub">须与变压器厂家及当地供电规范核对</div>
           </div>
@@ -514,25 +598,25 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
           <svg class="wire" viewBox="0 0 1000 340" role="img" aria-label="变压器接线示意图">
             <defs>
               <marker id="arw2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M0 0L10 5L0 10z" fill="#8fa2b6"/>
+                <path d="M0 0L10 5L0 10z" fill="#b3b0a6"/>
               </marker>
             </defs>
-            <rect x="46" y="80" width="104" height="180" rx="14" fill="#f4f9fe" stroke="#cfe5f6"/>
-            <text x="98" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#1677b8" id="siteV1">380 V</text>
-            <text x="98" y="171" text-anchor="middle" font-size="10" fill="#8fa2b6" id="siteV2">SITE</text>
-            <text x="98" y="192" text-anchor="middle" font-size="10" fill="#8fa2b6" id="siteV3"></text>
+            <rect x="46" y="80" width="104" height="180" rx="14" fill="#fbfaf7" stroke="#d2cfc6"/>
+            <text x="98" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#c2410c" id="siteV1">380 V</text>
+            <text x="98" y="171" text-anchor="middle" font-size="10" fill="#b3b0a6" id="siteV2">SITE</text>
+            <text x="98" y="192" text-anchor="middle" font-size="10" fill="#b3b0a6" id="siteV3"></text>
 
-            <rect x="420" y="80" width="160" height="180" rx="14" fill="#fffdf6" stroke="#f0e2c4"/>
-            <text x="500" y="130" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b97808" id="trName">TRANSFORMER</text>
-            <text x="500" y="153" text-anchor="middle" font-size="15" font-weight="800" fill="#b97808" id="trKvaTxt">—</text>
-            <text x="500" y="176" text-anchor="middle" font-size="11" fill="#b39a72" id="trRatioTxt"></text>
-            <text x="500" y="198" text-anchor="middle" font-size="10.5" fill="#b39a72" id="trGroupTxt"></text>
-            <text x="500" y="222" text-anchor="middle" font-size="10" fill="#c0ab88" id="trFreqTxt"></text>
+            <rect x="420" y="80" width="160" height="180" rx="14" fill="#fdfaf3" stroke="#e7ddc7"/>
+            <text x="500" y="130" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a1620a" id="trName">TRANSFORMER</text>
+            <text x="500" y="153" text-anchor="middle" font-size="15" font-weight="800" fill="#a1620a" id="trKvaTxt">—</text>
+            <text x="500" y="176" text-anchor="middle" font-size="11" fill="#a98a5f" id="trRatioTxt"></text>
+            <text x="500" y="198" text-anchor="middle" font-size="10.5" fill="#a98a5f" id="trGroupTxt"></text>
+            <text x="500" y="222" text-anchor="middle" font-size="10" fill="#b3a189" id="trFreqTxt"></text>
 
-            <rect x="850" y="80" width="104" height="180" rx="14" fill="#f7f9fc" stroke="#dde7f1"/>
-            <text x="902" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#3c5872" id="ldV1">380 V</text>
-            <text x="902" y="171" text-anchor="middle" font-size="10" fill="#8fa2b6" id="ldV2">LASER</text>
-            <text x="902" y="192" text-anchor="middle" font-size="10" fill="#8fa2b6" id="ldV3"></text>
+            <rect x="850" y="80" width="104" height="180" rx="14" fill="#fbfaf7" stroke="#dedcd5"/>
+            <text x="902" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#2f2d28" id="ldV1">380 V</text>
+            <text x="902" y="171" text-anchor="middle" font-size="10" fill="#b3b0a6" id="ldV2">LASER</text>
+            <text x="902" y="192" text-anchor="middle" font-size="10" fill="#b3b0a6" id="ldV3"></text>
 
             <g id="trWires"></g>
           </svg>
@@ -543,35 +627,35 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
       <div class="panel" style="margin-bottom:20px">
         <div class="metrics">
           <div class="card gold">
-            <div class="k">选型容量<br><span style="font-weight:600;color:#c0ab88">SELECTED</span></div>
+            <div class="k">选型容量<br><span style="font-weight:600;color:#b3a189">SELECTED</span></div>
             <div class="v" id="mTrCap">—<span class="u">kVA</span></div>
           </div>
           <div class="card">
-            <div class="k">计算需求<br><span style="font-weight:600;color:#a8b6c4">REQUIRED</span></div>
+            <div class="k">计算需求<br><span style="font-weight:600;color:#8d8a81">REQUIRED</span></div>
             <div class="v" id="mTrReq">—<span class="u">kVA</span></div>
           </div>
           <div class="card">
-            <div class="k">一次侧电流<br><span style="font-weight:600;color:#a8b6c4">PRIMARY CURRENT</span></div>
+            <div class="k">一次侧电流<br><span style="font-weight:600;color:#8d8a81">PRIMARY CURRENT</span></div>
             <div class="v" id="mI1">—<span class="u">A</span></div>
           </div>
           <div class="card">
-            <div class="k">二次侧电流<br><span style="font-weight:600;color:#a8b6c4">SECONDARY CURRENT</span></div>
+            <div class="k">二次侧电流<br><span style="font-weight:600;color:#8d8a81">SECONDARY CURRENT</span></div>
             <div class="v" id="mI2">—<span class="u">A</span></div>
           </div>
           <div class="card">
-            <div class="k">负载率（设备/选型）<br><span style="font-weight:600;color:#a8b6c4">LOAD FACTOR</span></div>
+            <div class="k">负载率（设备/选型）<br><span style="font-weight:600;color:#8d8a81">LOAD FACTOR</span></div>
             <div class="v" id="mLoad">—<span class="u">%</span></div>
           </div>
           <div class="card">
-            <div class="k">是否需变压器<br><span style="font-weight:600;color:#a8b6c4">TRANSFORMER</span></div>
+            <div class="k">是否需变压器<br><span style="font-weight:600;color:#8d8a81">TRANSFORMER</span></div>
             <div class="v" id="mNeed" style="font-size:17px">—</div>
           </div>
           <div class="card">
-            <div class="k">建议变压器型式<br><span style="font-weight:600;color:#a8b6c4">TYPE</span></div>
+            <div class="k">建议变压器型式<br><span style="font-weight:600;color:#8d8a81">TYPE</span></div>
             <div class="v" id="mTrType" style="font-size:15px;line-height:1.35">—</div>
           </div>
           <div class="card">
-            <div class="k">频率处理<br><span style="font-weight:600;color:#a8b6c4">FREQUENCY</span></div>
+            <div class="k">频率处理<br><span style="font-weight:600;color:#8d8a81">FREQUENCY</span></div>
             <div class="v" id="mFreq" style="font-size:15px;line-height:1.35">—</div>
           </div>
         </div>
@@ -655,12 +739,12 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
         <div class="result-head">
           <div>
             <span class="badge gold" id="genBadge"><span class="dot"></span><span id="genBadgeText">常用功率 PRIME</span></span>
-            <div class="hero-label">推荐机组容量 <span style="letter-spacing:.4px;color:#a8b6c4">GENSET RATING</span></div>
+            <div class="hero-label">推荐机组容量 <span style="letter-spacing:.4px;color:#8d8a81">GENSET RATING</span></div>
             <div class="hero" id="heroGen" style="color:var(--gold)">—<small>kVA</small></div>
             <div class="hero-sub" id="heroGenSub">按标准机组档位向上取</div>
           </div>
           <div class="hero-col2">
-            <div class="hero-label">机组有功 / 额定电流 <span style="letter-spacing:.4px;color:#a8b6c4">kW / RATED CURRENT</span></div>
+            <div class="hero-label">机组有功 / 额定电流 <span style="letter-spacing:.4px;color:#8d8a81">kW / RATED CURRENT</span></div>
             <div class="hero" id="heroGenKw" style="font-size:26px;color:var(--blue)">—</div>
             <div class="hero-sub" id="heroGenKwSub">cosφ 0.8，机组额定电流按机组电压计算</div>
           </div>
@@ -670,35 +754,35 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
       <div class="panel" style="margin-bottom:20px">
         <div class="metrics">
           <div class="card gold">
-            <div class="k">选型容量<br><span style="font-weight:600;color:#c0ab88">SELECTED</span></div>
+            <div class="k">选型容量<br><span style="font-weight:600;color:#b3a189">SELECTED</span></div>
             <div class="v" id="mGenCap">—<span class="u">kVA</span></div>
           </div>
           <div class="card">
-            <div class="k">计算需求<br><span style="font-weight:600;color:#a8b6c4">REQUIRED</span></div>
+            <div class="k">计算需求<br><span style="font-weight:600;color:#8d8a81">REQUIRED</span></div>
             <div class="v" id="mGenReq">—<span class="u">kVA</span></div>
           </div>
           <div class="card">
-            <div class="k">机组有功功率<br><span style="font-weight:600;color:#a8b6c4">PRIME kW</span></div>
+            <div class="k">机组有功功率<br><span style="font-weight:600;color:#8d8a81">PRIME kW</span></div>
             <div class="v" id="mGenKw">—<span class="u">kW</span></div>
           </div>
           <div class="card">
-            <div class="k">机组额定电流<br><span style="font-weight:600;color:#a8b6c4">RATED CURRENT</span></div>
+            <div class="k">机组额定电流<br><span style="font-weight:600;color:#8d8a81">RATED CURRENT</span></div>
             <div class="v" id="mGenI">—<span class="u">A</span></div>
           </div>
           <div class="card">
-            <div class="k">负载率<br><span style="font-weight:600;color:#a8b6c4">LOAD FACTOR</span></div>
+            <div class="k">负载率<br><span style="font-weight:600;color:#8d8a81">LOAD FACTOR</span></div>
             <div class="v" id="mGenLoad">—<span class="u">%</span></div>
           </div>
           <div class="card">
-            <div class="k">机组进线断路器<br><span style="font-weight:600;color:#a8b6c4">BREAKER</span></div>
+            <div class="k">机组进线断路器<br><span style="font-weight:600;color:#8d8a81">BREAKER</span></div>
             <div class="v" id="mGenBrk" style="font-size:16px">—</div>
           </div>
           <div class="card">
-            <div class="k">建议机组输出<br><span style="font-weight:600;color:#a8b6c4">OUTPUT</span></div>
+            <div class="k">建议机组输出<br><span style="font-weight:600;color:#8d8a81">OUTPUT</span></div>
             <div class="v" id="mGenVolt" style="font-size:16px">—</div>
           </div>
           <div class="card">
-            <div class="k">带载能力要求<br><span style="font-weight:600;color:#a8b6c4">NONLINEAR LOAD</span></div>
+            <div class="k">带载能力要求<br><span style="font-weight:600;color:#8d8a81">NONLINEAR LOAD</span></div>
             <div class="v" id="mGenNl" style="font-size:16px">—</div>
           </div>
         </div>
@@ -743,6 +827,10 @@ const STD_KVA = [5,10,15,20,25,30,40,50,63,80,100,125,160,200,250,315,400];
 const BRK_SINGLE = [6,10,16,20,25,32,40,50,63];
 const BRK_THREE  = [16,20,25,32,40,50,63,80,100,125,160,200,250];
 const CABLE_MM2  = {6:1.5,10:1.5,16:2.5,20:2.5,25:4,32:6,40:10,50:10,63:16,80:25,100:35,125:50,160:70,200:95,250:120};
+
+/* 稳压器：市面常见容量档（kVA）与按激光功率的现场经验下限 */
+const STAB_LADDER = [3,5,10,15,20,30,40,50,70,100,150,200];
+const STAB_FLOOR  = [[300,5],[500,10],[800,15],[1000,20],[1500,30],[2000,40],[3000,50],[4000,70],[6000,100],[12000,200]];
 
 const EFF_BY_POWER = [
   {max:500,  eff:28, note:'小功率脉冲/连续，效率约 25%～30%'},
@@ -880,7 +968,7 @@ function update(){
   $('mPLaser').innerHTML = fmt(pLaser/1000,2) + '<span class="u">kW</span>';
   $('mPChiller').innerHTML = pChiller > 0
     ? fmt(pChiller/1000,2) + '<span class="u">kW</span>'
-    : '<span style="font-size:15px;color:#93a3b4">风冷 · 无</span>';
+    : '<span style="font-size:15px;color:#8d8a81">风冷 · 无</span>';
   $('mS').innerHTML    = fmt(S/1000,2)   + '<span class="u">kVA</span>';
   $('mQ').innerHTML    = fmt(Q/1000,2)   + '<span class="u">kvar</span>';
   $('mPer').innerHTML  = fmt(perPhase/1000,2) + '<span class="u">kW</span>';
@@ -927,6 +1015,7 @@ function update(){
   wb.innerHTML = warnings.map(w => '· ' + w).join('<br>');
 
   updateBreaker(three, iPhase, pOut);
+  updateStab(three, S, pOut);
 
   if(!$('viewTrans').hidden) updateTrans();
   if(!$('viewGen').hidden) updateGen();
@@ -995,6 +1084,53 @@ function updateBreaker(three, iPhase, pOut){
   $('brNote').textContent = notes.join(' ');
 }
 
+/* ---------- 稳压器选型 ---------- */
+function updateStab(three, S, pOut){
+  const uL = last ? last.uL : 380, uP = last ? last.uP : 220;
+  const margin = num('stMargin') > 0 ? num('stMargin') : 1.6;
+  const S_kVA = S / 1000;
+  const calc = S_kVA * margin;
+  const hit = STAB_FLOOR.find(x => pOut <= x[0]);
+  const floor = hit ? hit[1] : Math.max(50, Math.ceil(pOut / 60 / 5) * 5);
+  const need = Math.max(calc, floor);
+  const sel = STAB_LADDER.find(v => v >= need) || STAB_LADDER[STAB_LADDER.length - 1];
+  const uMin = (three ? uL : uP) * 0.8;
+  const iOut = three ? S / (Math.sqrt(3) * uL) : S / uP;
+  const iIn  = three ? S / (Math.sqrt(3) * uMin) : S / uMin;
+  const model = (three ? 'TNS-' : 'TND-') + sel + 'kVA';
+
+  $('stS').innerHTML    = fmt(S_kVA,2) + '<span class="u">kVA</span>';
+  $('stCalc').innerHTML = fmt(calc,2)  + '<span class="u">kVA</span>';
+  $('stFloor').innerHTML= fmt(floor,0) + '<span class="u">kVA</span>';
+  $('stSel').innerHTML  = fmt(sel,0)   + '<span class="u">kVA</span>';
+  $('stLoad').innerHTML = fmt(S_kVA / sel * 100,1) + '<span class="u">%</span>';
+  $('stIin').innerHTML  = fmt(iIn,1)   + '<span class="u">A</span>';
+  $('stIout').innerHTML = fmt(iOut,1)  + '<span class="u">A</span>';
+  $('stRange').textContent = three ? '380 V ±20%（304～456 V）· 输出 ±1～2%' : '220 V ±20%（176～264 V）· 输出 ±1～2%';
+
+  $('stHero').innerHTML = fmt(sel,0) + '<small>kVA</small>';
+  $('stHeroSub').textContent = 'S ' + fmt(S_kVA,2) + ' kVA × ' + fmt(margin,1) + ' = ' + fmt(calc,1) +
+    ' kVA；经验下限 ' + fmt(floor,0) + ' kVA → 取 ' + fmt(sel,0) + ' kVA';
+  $('stModel').textContent = model;
+  $('stModelSub').textContent = three
+    ? '三相一体机 · 上海冠多 TNS 系列（容量档须向厂家核实）'
+    : '单相 · 上海冠多 TND 系列（容量档须向厂家核实）';
+  $('stBadgeText').textContent = three ? '三相稳压器 TNS' : '单相稳压器 TND';
+  $('stRow').innerHTML = STAB_LADDER.map(v =>
+    '<span class="chip' + (v === sel ? ' on' : '') + '">' + v + '</span>'
+  ).join('');
+
+  const notes = [];
+  notes.push('容量按视在功率 kVA 选，不按 kW：激光电源是整流+电容充电负载，功率因数低、谐波大，实际电流大于按 kW 估算的值。');
+  notes.push('余量系数默认 1.6，用于覆盖上电冲击（瞬时可达额定 3～5 倍）和输入电压跌到下限时的电流放大；长期低电压现场（日本 200 V、末端线路偏长的车间）可提到 2.0。');
+  notes.push('经验下限取自同类设备现场配置（500 W→10 kVA、1500 W→30 kVA、2000 W→40 kVA、3000 W→50 kVA）：连续机型可略降，脉冲机型不要降。');
+  if(three) notes.push('三相必须用三相一体机（TNS），不要用三台单相 TND 拼成三相——三相分调会让中性点漂移，N 线电流失控。');
+  notes.push('稳压器只稳电压，不改善谐波与功率因数；现场 THDi 偏大或波形畸变严重时放大一档或另加滤波。');
+  notes.push('输入电流按电压跌到下限（−20%）计算，选输入线、端子与断路器时用这个值；输出侧按额定电压核算。');
+  notes.push('安装位置：国内可直接装在总进线；海外低压制式按「变压器 → 稳压器」顺序，稳压器装在变压器二次侧，容量按二次侧电流核算。');
+  $('stNote').textContent = notes.join(' ');
+}
+
 function clearAll(msg){
   last = null;
   ['heroCurrent','heroPower','mP','mPLaser','mPChiller','mS','mQ','mPer','mLine','mPhase','mDesign'].forEach(id=>$(id).innerHTML='—');
@@ -1007,6 +1143,15 @@ function clearAll(msg){
   $('brBadgeText').textContent = '待计算';
   $('brRow').innerHTML = '';
   $('brNote').textContent = '';
+  ['stS','stCalc','stFloor','stSel','stLoad','stIin','stIout'].forEach(id=>$(id).innerHTML='—');
+  $('stRange').textContent = '—';
+  $('stHero').innerHTML = '—';
+  $('stHeroSub').textContent = '';
+  $('stModel').textContent = '—';
+  $('stModelSub').textContent = '';
+  $('stBadgeText').textContent = '待计算';
+  $('stRow').innerHTML = '';
+  $('stNote').textContent = '';
   const wb = $('warnBox');
   wb.classList.add('show');
   wb.textContent = msg || '请检查输入';
@@ -1018,17 +1163,17 @@ function drawWires(three, current, perPhase){
   const x1 = 182, x2 = 806, mid = (x1+x2)/2;
   const parts = [];
   const wire = (y, color, dir) => `<g style="color:${color}">
-      <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#b9c8d8" stroke-width="5" stroke-linecap="round"/>
+      <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#d8d5cc" stroke-width="5" stroke-linecap="round"/>
       <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
-      <line x1="${mid}" y1="${y}" x2="${mid + 26*dir}" y2="${y}" stroke="#8fa2b6" stroke-width="2" marker-end="url(#arw)"/>
+      <line x1="${mid}" y1="${y}" x2="${mid + 26*dir}" y2="${y}" stroke="#b3b0a6" stroke-width="2" marker-end="url(#arw)"/>
     </g>`;
 
   if(three){
     const ws = [
-      {y:116, color:'#b97808', name:'L1'},
-      {y:162, color:'#20a56f', name:'L2'},
-      {y:208, color:'#e9232d', name:'L3'},
-      {y:254, color:'#1677b8', name:'N'}
+      {y:116, color:'#a1620a', name:'L1'},
+      {y:162, color:'#2f6b4f', name:'L2'},
+      {y:208, color:'#b3352b', name:'L3'},
+      {y:254, color:'#c2410c', name:'N'}
     ];
     ws.forEach(w=>{
       const isN = w.name === 'N';
@@ -1036,16 +1181,16 @@ function drawWires(three, current, perPhase){
       parts.push(`<text x="${x1-16}" y="${w.y+4}" text-anchor="end" font-size="12.5" font-weight="700" fill="${w.color}">${w.name}</text>`);
       const lbl = isN ? 'I ≈ 0 A' : fmt(current,1) + ' A';
       parts.push(`<text x="${mid + 40}" y="${w.y-9}" font-size="11.5" font-weight="700" fill="${w.color}">${lbl}</text>`);
-      if(!isN) parts.push(`<text x="${mid + 40}" y="${w.y+16}" font-size="10" fill="#9aaaba">${fmt(perPhase,0)} W / 相</text>`);
+      if(!isN) parts.push(`<text x="${mid + 40}" y="${w.y+16}" font-size="10" fill="#8d8a81">${fmt(perPhase,0)} W / 相</text>`);
     });
   }else{
-    parts.push(wire(142, '#b97808', 1));
-    parts.push(wire(214, '#1677b8', -1));
-    parts.push(`<text x="${x1-16}" y="146" text-anchor="end" font-size="12.5" font-weight="700" fill="#b97808">L</text>`);
-    parts.push(`<text x="${x1-16}" y="218" text-anchor="end" font-size="12.5" font-weight="700" fill="#1677b8">N</text>`);
-    parts.push(`<text x="${mid}" y="128" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b97808">I = ${fmt(current,1)} A</text>`);
-    parts.push(`<text x="${mid}" y="236" text-anchor="middle" font-size="11.5" fill="#1677b8">I = ${fmt(current,1)} A（回流）</text>`);
-    parts.push(`<text x="${mid}" y="292" text-anchor="middle" font-size="10.5" fill="#9aaaba">P = ${fmt(perPhase,0)} W</text>`);
+    parts.push(wire(142, '#a1620a', 1));
+    parts.push(wire(214, '#c2410c', -1));
+    parts.push(`<text x="${x1-16}" y="146" text-anchor="end" font-size="12.5" font-weight="700" fill="#a1620a">L</text>`);
+    parts.push(`<text x="${x1-16}" y="218" text-anchor="end" font-size="12.5" font-weight="700" fill="#c2410c">N</text>`);
+    parts.push(`<text x="${mid}" y="128" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a1620a">I = ${fmt(current,1)} A</text>`);
+    parts.push(`<text x="${mid}" y="236" text-anchor="middle" font-size="11.5" fill="#c2410c">I = ${fmt(current,1)} A（回流）</text>`);
+    parts.push(`<text x="${mid}" y="292" text-anchor="middle" font-size="10.5" fill="#8d8a81">P = ${fmt(perPhase,0)} W</text>`);
   }
   g.innerHTML = parts.join('');
 }
@@ -1055,7 +1200,7 @@ const REGIONS = {
   cn3:{
     name:'中国 三相四线 380/220 V', src:'3P', u1:380, u1n:220, freq:50,
     need:false, type:'无需变压器（直连）', ratio:'—', group:'—',
-    lines:[{n:'L1',c:'#b97808'},{n:'L2',c:'#20a56f'},{n:'L3',c:'#e9232d'},{n:'N',c:'#1677b8'}],
+    lines:[{n:'L1',c:'#a1620a'},{n:'L2',c:'#2f6b4f'},{n:'L3',c:'#b3352b'},{n:'N',c:'#c2410c'}],
     hint:'设备按三相 380 V 接入，现场已有 380 V 可直接取电。',
     sub:'380 V 直连',
     pts:[
@@ -1068,7 +1213,7 @@ const REGIONS = {
   cn1:{
     name:'中国 单相 220 V', src:'1P', u1:220, u1n:0, freq:50,
     need:true, type:'单相变压器（仅单相设备）', ratio:'220 V / 220 V 隔离', group:'1φ',
-    lines:[{n:'L',c:'#b97808'},{n:'N',c:'#1677b8'}],
+    lines:[{n:'L',c:'#a1620a'},{n:'N',c:'#c2410c'}],
     hint:'现场只有单相 220 V，无法直接产生三相 380 V。',
     sub:'单相取电',
     pts:[
@@ -1080,7 +1225,7 @@ const REGIONS = {
   jp1:{
     name:'日本 单相 200 V', src:'1P', u1:200, u1n:0, freq:0,
     need:true, type:'单相升压变压器', ratio:'200 V / 220 V', group:'1φ',
-    lines:[{n:'L',c:'#b97808'},{n:'N',c:'#1677b8'}],
+    lines:[{n:'L',c:'#a1620a'},{n:'N',c:'#c2410c'}],
     hint:'日本单相 200 V 为两线制，无中性线，仅能带单相负荷。',
     sub:'单相 200 V',
     pts:[
@@ -1093,7 +1238,7 @@ const REGIONS = {
   jp3:{
     name:'日本 三相三线 200 V', src:'3P', u1:200, u1n:0, freq:0,
     need:true, type:'三相升压变压器', ratio:'200 V / 380 V', group:'Dyn11',
-    lines:[{n:'L1',c:'#b97808'},{n:'L2',c:'#20a56f'},{n:'L3',c:'#e9232d'}],
+    lines:[{n:'L1',c:'#a1620a'},{n:'L2',c:'#2f6b4f'},{n:'L3',c:'#b3352b'}],
     hint:'日本工业常用三相三线 200 V，中性点不接地，没有 N 线。',
     sub:'200 V → 380 V',
     pts:[
@@ -1106,7 +1251,7 @@ const REGIONS = {
   jp3_400:{
     name:'日本 三相四线 400/230 V', src:'3P', u1:400, u1n:230, freq:0,
     need:false, type:'可直连（需核对过压裕度）', ratio:'400 V / 380 V 降压（如需）', group:'Dyn11',
-    lines:[{n:'L1',c:'#b97808'},{n:'L2',c:'#20a56f'},{n:'L3',c:'#e9232d'},{n:'N',c:'#1677b8'}],
+    lines:[{n:'L1',c:'#a1620a'},{n:'L2',c:'#2f6b4f'},{n:'L3',c:'#b3352b'},{n:'N',c:'#c2410c'}],
     hint:'400 V 级系统为 400/230 V，相对 380 V 高约 5.3%。',
     sub:'400 V 直接使用',
     pts:[
@@ -1119,7 +1264,7 @@ const REGIONS = {
   us3_480:{
     name:'美国 三相三线 480 V', src:'3P', u1:480, u1n:0, freq:60,
     need:true, type:'三相降压变压器', ratio:'480 V / 380 V', group:'Dyn11',
-    lines:[{n:'L1',c:'#b97808'},{n:'L2',c:'#20a56f'},{n:'L3',c:'#e9232d'}],
+    lines:[{n:'L1',c:'#a1620a'},{n:'L2',c:'#2f6b4f'},{n:'L3',c:'#b3352b'}],
     hint:'美国工业主力制式，480 V 三相三线（或 480Y/277 四线），60 Hz。',
     sub:'480 V → 380 V',
     pts:[
@@ -1132,7 +1277,7 @@ const REGIONS = {
   us3_240:{
     name:'美国 三相三线 240 V（Δ）', src:'3P', u1:240, u1n:0, freq:60,
     need:true, type:'三相升压变压器', ratio:'240 V / 380 V', group:'Dyn11',
-    lines:[{n:'L1',c:'#b97808'},{n:'L2',c:'#20a56f'},{n:'L3',c:'#e9232d'}],
+    lines:[{n:'L1',c:'#a1620a'},{n:'L2',c:'#2f6b4f'},{n:'L3',c:'#b3352b'}],
     hint:'240 V 三角形系统（三相三线），常见于中小工厂，无中性线。',
     sub:'240 V → 380 V',
     pts:[
@@ -1145,7 +1290,7 @@ const REGIONS = {
   us3_208:{
     name:'美国 三相四线 208Y/120 V', src:'3P', u1:208, u1n:120, freq:60,
     need:true, type:'三相升压变压器', ratio:'208 V / 380 V', group:'Dyn11',
-    lines:[{n:'L1',c:'#b97808'},{n:'L2',c:'#20a56f'},{n:'L3',c:'#e9232d'},{n:'N',c:'#1677b8'}],
+    lines:[{n:'L1',c:'#a1620a'},{n:'L2',c:'#2f6b4f'},{n:'L3',c:'#b3352b'},{n:'N',c:'#c2410c'}],
     hint:'208Y/120 V 多为商业楼宇配电，容量有限，一次侧电流大。',
     sub:'208 V → 380 V',
     pts:[
@@ -1158,7 +1303,7 @@ const REGIONS = {
   us1_240:{
     name:'美国 单相三线 120/240 V 分相', src:'1P', u1:240, u1n:120, freq:60,
     need:true, type:'单相变压器（或改三相电源）', ratio:'240 V / 220 V', group:'1φ',
-    lines:[{n:'L1',c:'#b97808'},{n:'L2',c:'#e9232d'},{n:'N',c:'#1677b8'}],
+    lines:[{n:'L1',c:'#a1620a'},{n:'L2',c:'#b3352b'},{n:'N',c:'#c2410c'}],
     hint:'120/240 V 分相：两根火线对中性线各 120 V，相互 240 V，相位差 180°。',
     sub:'分相 240 V',
     pts:[
@@ -1320,28 +1465,28 @@ function drawTrans(r, need, devThree, i1, i2){
     parts.push(`<text x="${xs-10}" y="${y+4}" text-anchor="end" font-size="11.5" font-weight="700" fill="${l.c}">${l.n}</text>`);
   });
   // 一次侧电流标注
-  if(i1) parts.push(`<text x="${(xs+xt1)/2}" y="285" text-anchor="middle" font-size="11" fill="#7d90a6">I₁ = ${fmt(i1,1)} A</text>`);
+  if(i1) parts.push(`<text x="${(xs+xt1)/2}" y="285" text-anchor="middle" font-size="11" fill="#6e6b63">I₁ = ${fmt(i1,1)} A</text>`);
 
   // 二次侧
-  const out = devThree ? [{n:'L1',c:'#b97808'},{n:'L2',c:'#20a56f'},{n:'L3',c:'#e9232d'},{n:'N',c:'#1677b8'}]
-                       : [{n:'L',c:'#b97808'},{n:'N',c:'#1677b8'}];
+  const out = devThree ? [{n:'L1',c:'#a1620a'},{n:'L2',c:'#2f6b4f'},{n:'L3',c:'#b3352b'},{n:'N',c:'#c2410c'}]
+                       : [{n:'L',c:'#a1620a'},{n:'N',c:'#c2410c'}];
   const ys2 = out.length === 4 ? [116,158,200,242] : [150,214];
   out.forEach((l,i)=>{
     const y = ys2[i];
     parts.push(`<line x1="${xt2}" y1="${y}" x2="${xl}" y2="${y}" stroke="${l.c}" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>`);
     parts.push(`<text x="${xl+10}" y="${y+4}" font-size="11.5" font-weight="700" fill="${l.c}">${l.n}</text>`);
   });
-  if(i2) parts.push(`<text x="${(xt2+xl)/2}" y="285" text-anchor="middle" font-size="11" fill="#7d90a6">I₂ = ${fmt(i2,1)} A</text>`);
+  if(i2) parts.push(`<text x="${(xt2+xl)/2}" y="285" text-anchor="middle" font-size="11" fill="#6e6b63">I₂ = ${fmt(i2,1)} A</text>`);
 
   // 变压器/直连符号
   if(need){
     const cy = 170, R = 26;
-    parts.push(`<circle cx="${(xt1+xt2)/2 - 9}" cy="${cy}" r="${R}" fill="none" stroke="#b97808" stroke-width="2.2"/>`);
-    parts.push(`<circle cx="${(xt1+xt2)/2 + 9}" cy="${cy}" r="${R}" fill="none" stroke="#b97808" stroke-width="2.2"/>`);
-    parts.push(`<line x1="${(xt1+xt2)/2}" y1="${cy-R}" x2="${(xt1+xt2)/2}" y2="${cy+R}" stroke="#e9d3ac" stroke-width="1.4" stroke-dasharray="3 3"/>`);
+    parts.push(`<circle cx="${(xt1+xt2)/2 - 9}" cy="${cy}" r="${R}" fill="none" stroke="#a1620a" stroke-width="2.2"/>`);
+    parts.push(`<circle cx="${(xt1+xt2)/2 + 9}" cy="${cy}" r="${R}" fill="none" stroke="#a1620a" stroke-width="2.2"/>`);
+    parts.push(`<line x1="${(xt1+xt2)/2}" y1="${cy-R}" x2="${(xt1+xt2)/2}" y2="${cy+R}" stroke="#e2d3b7" stroke-width="1.4" stroke-dasharray="3 3"/>`);
   }else{
-    parts.push(`<line x1="${xt1}" y1="170" x2="${xt2}" y2="170" stroke="#20a56f" stroke-width="2" stroke-dasharray="6 5"/>`);
-    parts.push(`<text x="${(xt1+xt2)/2}" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#20a56f">DIRECT</text>`);
+    parts.push(`<line x1="${xt1}" y1="170" x2="${xt2}" y2="170" stroke="#2f6b4f" stroke-width="2" stroke-dasharray="6 5"/>`);
+    parts.push(`<text x="${(xt1+xt2)/2}" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#2f6b4f">DIRECT</text>`);
   }
   g.innerHTML = parts.join('');
 }
