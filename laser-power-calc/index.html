@@ -264,6 +264,16 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
         <div class="hint" id="coolingHint">水冷：计入冷水机输入功率，切换功率档自动套用参考值。</div>
       </div>
 
+      <div class="field" id="chillerPhaseField">
+        <label>冷水机相数<small class="en-inline">CHILLER PHASE</small></label>
+        <div class="mode-switch" id="chillerPhaseSwitch" style="grid-template-columns:1fr 1fr 1fr">
+          <button type="button" data-cp="auto" class="active">自动</button>
+          <button type="button" data-cp="single">单相 220 V</button>
+          <button type="button" data-cp="three">三相 380 V</button>
+        </div>
+        <div class="hint" id="chillerPhaseHint">2000～6000 W 机型的冷水机为单相 220 V，只挂在其中一相上，三相侧电流不平衡；6000 W 及以上配三相冷水机。</div>
+      </div>
+
       <div class="field">
         <label for="eff">电光效率<small class="en-inline">WALL-PLUG EFFICIENCY</small></label>
         <div class="input-wrap">
@@ -383,8 +393,16 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
             <div class="v" id="mLine">—<span class="u">A</span></div>
           </div>
           <div class="card">
-            <div class="k">相电流<br><span style="font-weight:600;color:#8d8a81">PHASE CURRENT</span></div>
+            <div class="k">最大相电流<br><span style="font-weight:600;color:#8d8a81">MAX PHASE CURRENT</span></div>
             <div class="v" id="mPhase">—<span class="u">A</span></div>
+          </div>
+          <div class="card">
+            <div class="k">冷水机电流<br><span style="font-weight:600;color:#8d8a81">CHILLER CURRENT</span></div>
+            <div class="v" id="mChI">—<span class="u">A</span></div>
+          </div>
+          <div class="card">
+            <div class="k">三相不平衡度<br><span style="font-weight:600;color:#8d8a81">IMBALANCE</span></div>
+            <div class="v" id="mImb">—<span class="u">%</span></div>
           </div>
           <div class="card">
             <div class="k">参考设计电流（×1.25）<br><span style="font-weight:600;color:#8d8a81">DESIGN MARGIN</span></div>
@@ -875,7 +893,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
 
   <footer>
     电光效率（wall-plug efficiency）为整机输入电功率与输出光功率之比，不同厂商、不同功率段差异较大，正式报价与现场供电设计前请以激光器手册或铭牌数据复核。<br>
-    水冷机型的总电流、断路器、稳压器、变压器与机组容量均已计入冷水机；风冷机型不计。稳压器型号容量档、断路器壳架与变压器组别须以厂家样本与现场供电条件核实；本页未包含送丝机、控制柜等其他辅机功耗；海外接线须同时遵守当地电气规范与供电方要求。
+    水冷机型的总电流、断路器、稳压器、变压器与机组容量均已计入冷水机；风冷机型不计。冷水机相数默认按功率档判定（≥6000 W 三相、&lt;6000 W 单相 220 V），单相冷水机只挂一相，电流按 P ÷ 220 V 计并经 N 线回流，三相侧按最大相核算。稳压器型号容量档、断路器壳架与变压器组别须以厂家样本与现场供电条件核实；本页未包含送丝机、控制柜等其他辅机功耗；海外接线须同时遵守当地电气规范与供电方要求。
   </footer>
 </div>
 
@@ -921,6 +939,9 @@ function chillerRow(power){
   return CHILLER_BY_POWER.find(r => power <= r.max) || CHILLER_BY_POWER[CHILLER_BY_POWER.length-1];
 }
 let cool = 'water';   // 'water' 水冷 / 'air' 风冷
+let chMode = 'auto';  // 冷水机相数：auto / single（单相 220 V）/ three（三相 380 V）
+/* 6000 W 及以上机型的冷水机为三相，以下为单相 220 V（只挂一相，三相侧不平衡） */
+function chillerIsThree(power){ return power >= 6000; }
 const num = id => Number($(id).value);
 const ok  = v => Number.isFinite(v) && v > 0;
 function fmt(v,n=1){
@@ -970,16 +991,30 @@ function syncEff(){
 function updateCoolingUI(c){
   const water = cool === 'water';
   $('chillerWrap').style.display = water ? 'flex' : 'none';
+  $('chillerPhaseField').style.display = water ? 'block' : 'none';
   document.querySelectorAll('#coolingSwitch button').forEach(b =>
     b.classList.toggle('active', b.dataset.cool === cool));
   $('coolingHint').textContent = water
     ? '水冷：计入冷水机输入功率（' + (c ? c.note : '按铭牌') + '），可手动修改。'
     : '风冷：无冷水机，总功率只算激光器本体；仍需核对环境温度与风道散热。';
+  document.querySelectorAll('#chillerPhaseSwitch button').forEach(b =>
+    b.classList.toggle('active', b.dataset.cp === chMode));
+  const p = currentPower();
+  const def = chillerIsThree(p) ? '三相 380 V' : '单相 220 V';
+  $('chillerPhaseHint').textContent = '自动按功率档判定：当前 ' + fmt(p,0) + ' W 机型默认 ' + def +
+    '（≥6000 W 三相，<6000 W 单相 220 V）。单相冷水机只挂一相，电流按 P ÷ 220 V 计算并经 N 线回流，三相侧不平衡。';
 }
 
 document.querySelectorAll('#coolingSwitch button').forEach(b=>{
   b.addEventListener('click', ()=>{
     cool = b.dataset.cool;
+    updateCoolingUI(null);
+    update();
+  });
+});
+document.querySelectorAll('#chillerPhaseSwitch button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    chMode = b.dataset.cp;
     updateCoolingUI(null);
     update();
   });
@@ -1010,21 +1045,56 @@ function update(){
   const pIn = pLaser + pChiller;
   const S = pIn / pf;
   const Q = Math.sqrt(Math.max(0, S*S - pIn*pIn));
-  const perPhase = pIn / (three ? 3 : 1);
-  const iPhase = three ? pIn / (Math.sqrt(3) * uL * pf) : pIn / (uP * pf);
-  const iLine = three ? iPhase : null;
 
-  last = {pOut,eff,pf,uL,uP,three,pIn,S,Q,perPhase,iPhase,iLine,pLaser,pChiller,cool};
+  /* 冷水机相数：6000 W 及以上配三相冷水机；6000 W 以下为单相 220 V，只挂一相，三相侧不平衡 */
+  const chDefaultThree = chillerIsThree(pOut);
+  const chThree = pChiller > 0 && (chMode === 'auto' ? chDefaultThree : chMode === 'three');
+  const chConflict = pChiller > 0 && chThree && !three;
+
+  let iLPhase, iChPhase, iMax, iMin, iN;
+  if(three){
+    iLPhase  = (pLaser/3) / (uP * pf);
+    iChPhase = pChiller > 0 ? (chThree ? (pChiller/3)/(uP*pf) : pChiller/(uP*pf)) : 0;
+    if(chThree){                     // 三相冷水机：三相均分，完全平衡
+      iMax = iLPhase + iChPhase;
+      iMin = iMax;
+      iN   = 0;
+    }else{                           // 单相冷水机：只挂 L1，其余两相只有激光器
+      iMax = iLPhase + iChPhase;
+      iMin = iLPhase;
+      iN   = iChPhase;
+    }
+  }else{
+    iLPhase  = pLaser / (uP * pf);
+    iChPhase = pChiller / (uP * pf);
+    iMax = iLPhase + iChPhase;
+    iMin = iMax;
+    iN   = iMax;
+  }
+  const iPhase = iMax;                      // 断路器、线径、稳压器均按最大相
+  const perPhase = pIn / (three ? 3 : 1);
+  const imb = (three && iMax > 0) ? Math.max(0, (iMax - iMin) / iMax * 100) : 0;
+  const iLine = three ? iMax : null;
+
+  last = {pOut,eff,pf,uL,uP,three,pIn,S,Q,perPhase,iPhase,iLine,pLaser,pChiller,cool,
+          chThree,chConflict,iChPhase,iN,iLPhase,imb};
 
   const badge = $('phaseBadge');
   badge.classList.toggle('three', three);
   $('phaseText').textContent = three ? '三相 380 V 四线' : '单相 220 V';
 
   $('heroCurrent').innerHTML = fmt(iPhase,1) + '<small>A</small>';
-  $('heroCurrentSub').textContent = three ? '星形接法：线电流 = 相电流' : 'L 线电流，N 线回流';
+  $('heroCurrentSub').textContent = three
+    ? (pChiller <= 0
+        ? '三相均分（风冷，无冷水机）'
+        : (chThree
+            ? '三相均分，最大相 = 最小相'
+            : '最大相（L1 含单相冷水机）；冷水机电流 ' + fmt(iChPhase,1) + ' A 经 N 线回流，不平衡度 ' + fmt(imb,0) + '%'))
+    : 'L 线电流，N 线回流';
   $('heroPower').innerHTML   = fmt(pIn/1000,2) + '<small>kW</small>';
   $('heroPowerSub').textContent = fmt(pOut,0) + ' W 光功率 ÷ ' + fmt(eff*100,0) + '%' +
-    (pChiller > 0 ? ' + 冷水机 ' + fmt(pChiller/1000,1) + ' kW' : '（风冷，无冷水机）');
+    (pChiller > 0 ? ' + 冷水机 ' + fmt(pChiller/1000,1) + ' kW' +
+      (three ? (chThree ? '（三相）' : '（单相 220 V，不平衡）') : '') : '（风冷，无冷水机）');
 
   $('mP').innerHTML    = fmt(pIn/1000,2) + '<span class="u">kW</span>';
   $('mPLaser').innerHTML = fmt(pLaser/1000,2) + '<span class="u">kW</span>';
@@ -1034,8 +1104,14 @@ function update(){
   $('mS').innerHTML    = fmt(S/1000,2)   + '<span class="u">kVA</span>';
   $('mQ').innerHTML    = fmt(Q/1000,2)   + '<span class="u">kvar</span>';
   $('mPer').innerHTML  = fmt(perPhase/1000,2) + '<span class="u">kW</span>';
-  $('mLine').innerHTML = three ? fmt(iLine,1) + '<span class="u">A</span>' : '—';
+  $('mLine').innerHTML = three ? fmt(iMax,1) + '<span class="u">A</span>' : '—';
   $('mPhase').innerHTML= fmt(iPhase,1)   + '<span class="u">A</span>';
+  $('mChI').innerHTML  = pChiller > 0
+    ? fmt(iChPhase,1) + '<span class="u">A</span>'
+    : '—';
+  $('mImb').innerHTML  = three
+    ? (pChiller <= 0 ? '<span style="font-size:15px;color:#8d8a81">0（风冷）</span>' : fmt(imb,1) + '<span class="u">%</span>')
+    : '<span style="font-size:15px;color:#8d8a81">单相</span>';
   $('mDesign').innerHTML = fmt(iPhase*1.25,1) + '<span class="u">A</span>';
   $('mType').textContent = three ? '三相 380 V' : '单相 220 V';
 
@@ -1047,44 +1123,57 @@ function update(){
   $('loadLabel3').textContent = 'η ' + fmt(eff*100,0) + '%';
   $('diagTitle').textContent = three ? '三相四线供电接线' : '单相供电接线';
   $('diagTitleEn').textContent = three ? 'THREE-PHASE SUPPLY' : 'SINGLE-PHASE SUPPLY';
-  $('diagSub').textContent = three ? 'L1/L2/L3 + N，每相 1/3 负荷' : 'L → 激光器 → N';
-  drawWires(three, iPhase, perPhase);
+  $('diagSub').textContent = three
+    ? (pChiller <= 0 ? 'L1/L2/L3 + N，每相 1/3 负荷'
+      : (chThree ? 'L1/L2/L3 + N，冷水机三相均分'
+        : 'L1 带激光器 + 单相冷水机，L2/L3 仅激光器，N 线回流冷水机电流'))
+    : 'L → 激光器 → N';
+  drawWires(three, {maxI:iMax, minI:iMin, nI:iN, chThree, hasCh:pChiller>0, per:perPhase,
+                    iL:iLPhase, chI:iChPhase, chP:pChiller});
 
   $('eq1').innerHTML = 'P<sub>激光</sub> = P<sub>光</sub> ÷ η = <b>' + fmt(pOut,0) + '</b> ÷ <b>' + fmt(eff*100,1) + '%</b> = <span class="res">' + fmt(pLaser,0) + ' W</span>';
   $('eq1b').innerHTML = pChiller > 0
-    ? 'P<sub>总</sub> = P<sub>激光</sub> + P<sub>冷水机</sub> = ' + fmt(pLaser,0) + ' + ' + fmt(pChiller,0) + ' = <span class="res">' + fmt(pIn,0) + ' W</span>（水冷）'
+    ? 'P<sub>总</sub> = P<sub>激光</sub> + P<sub>冷水机</sub> = ' + fmt(pLaser,0) + ' + ' + fmt(pChiller,0) + ' = <span class="res">' + fmt(pIn,0) + ' W</span>（' + (three ? (chThree ? '三相冷水机' : '单相 220 V 冷水机') : '单相') + '）'
     : 'P<sub>总</sub> = P<sub>激光</sub> = <span class="res">' + fmt(pIn,0) + ' W</span>（风冷，无冷水机）';
   if(three){
-    $('eq2').innerHTML = 'I<sub>线</sub> = P<sub>电</sub> ÷ (√3 × U<sub>线</sub> × cosφ) = ' + fmt(pIn,0) + ' ÷ (1.732 × ' + fmt(uL,0) + ' × ' + fmt(pf,2) + ') = <span class="res">' + fmt(iPhase,2) + ' A</span>';
-    $('eq3').innerHTML = '每相功率 = P<sub>电</sub> ÷ 3 = ' + fmt(pIn,0) + ' ÷ 3 = <span class="res">' + fmt(perPhase,0) + ' W</span>；星形接法 I<sub>相</sub> = I<sub>线</sub> = ' + fmt(iPhase,2) + ' A，中性线电流 ≈ 0 A';
+    $('eq2').innerHTML = chThree
+      ? '三相均分：I<sub>相</sub> = (P<sub>激光</sub> + P<sub>冷水机</sub>) ÷ 3 ÷ (U<sub>相</sub> × cosφ) = ' + fmt(pIn/3,0) + ' ÷ (' + fmt(uP,0) + ' × ' + fmt(pf,2) + ') = <span class="res">' + fmt(iMax,2) + ' A</span>'
+      : '激光器三相均分：I<sub>激光/相</sub> = (P<sub>激光</sub> ÷ 3) ÷ (U<sub>相</sub> × cosφ) = ' + fmt(pLaser/3,0) + ' ÷ (' + fmt(uP,0) + ' × ' + fmt(pf,2) + ') = <span class="res">' + fmt(iLPhase,2) + ' A</span>';
+    $('eq3').innerHTML = pChiller > 0
+      ? (chThree
+          ? '冷水机三相均分：I<sub>冷水机/相</sub> = (P<sub>冷水机</sub> ÷ 3) ÷ (U<sub>相</sub> × cosφ) = ' + fmt(pChiller/3,0) + ' ÷ (' + fmt(uP,0) + ' × ' + fmt(pf,2) + ') = <span class="res">' + fmt(iChPhase,2) + ' A</span>；三相平衡，N 线电流 ≈ 0 A'
+          : '冷水机是单相 220 V：I<sub>冷水机</sub> = P<sub>冷水机</sub> ÷ (U<sub>相</sub> × cosφ) = ' + fmt(pChiller,0) + ' ÷ (' + fmt(uP,0) + ' × ' + fmt(pf,2) + ') = <span class="res">' + fmt(iChPhase,2) + ' A</span>，全挂在 L1 并经 N 线回流；最大相 = ' + fmt(iLPhase,2) + ' + ' + fmt(iChPhase,2) + ' = <span class="res">' + fmt(iMax,2) + ' A</span>，不平衡度 = (最大 − 最小) ÷ 最大 = ' + fmt(imb,1) + '%')
+      : '风冷机型无冷水机：三相负荷为激光器均分，最大相 = 最小相 = ' + fmt(iMax,2) + ' A';
   }else{
-    $('eq2').innerHTML = 'I = P<sub>电</sub> ÷ (U<sub>相</sub> × cosφ) = ' + fmt(pIn,0) + ' ÷ (' + fmt(uP,0) + ' × ' + fmt(pf,2) + ') = <span class="res">' + fmt(iPhase,2) + ' A</span>';
-    $('eq3').innerHTML = '单相负荷由 L、N 各承载 ' + fmt(iPhase,2) + ' A，P<sub>电</sub> 全部由该相承担 = ' + fmt(pIn,0) + ' W';
+    $('eq2').innerHTML = 'I = (P<sub>激光</sub> + P<sub>冷水机</sub>) ÷ (U<sub>相</sub> × cosφ) = ' + fmt(pLaser,0) + ' + ' + fmt(pChiller,0) + ' = ' + fmt(pIn,0) + ' ÷ (' + fmt(uP,0) + ' × ' + fmt(pf,2) + ') = <span class="res">' + fmt(iPhase,2) + ' A</span>';
+    $('eq3').innerHTML = '单相负荷由 L、N 各承载 ' + fmt(iPhase,2) + ' A，P<sub>电</sub> 全部由该相承担 = ' + fmt(pIn,0) + ' W；单相供电不存在三相不平衡问题';
   }
   $('eq4').innerHTML = 'S = P<sub>电</sub> ÷ cosφ = ' + fmt(S,0) + ' VA，Q = √(S² − P²) = <span class="res">' + fmt(Q,0) + ' var</span>';
   $('eqNote').textContent = three
-    ? '注：三相按星形（Y）接法计算；若为三角形接法，线电流 = √3 × 相电流，需另行核算。'
-    : '注：单相按 L/N 两线制计算，未考虑启动冲击电流与电源软启动时间。';
+    ? '注：三相按星形（Y）接法，线电流 = 相电流；单相冷水机只压在一相上，断路器、线径和稳压器容量都要按最大相电流核算，N 线截面不得小于相线。'
+    : '注：单相按 L/N 两线制计算，激光器与单相冷水机同挂一相；未考虑启动冲击电流与电源软启动时间。';
 
   const warnings = [];
+  if(chConflict) warnings.push('整机是单相 220 V，却选了三相 380 V 冷水机：单相电源无法供三相压缩机，请改单相冷水机，或整机按三相 380 V 供电。');
   if(!three && iPhase > 32) warnings.push('单相电流已达 ' + fmt(iPhase,1) + ' A，超过常见 32 A 单相回路能力，实际应考虑三相供电或加大进线容量。');
   if(!three && iPhase > 25 && iPhase <= 32) warnings.push('单相电流 ' + fmt(iPhase,1) + ' A，需配 32 A 及以上回路，插座/接线端子须按 32 A 规格。');
   if(!three && pChiller > 0 && pIn > 7000) warnings.push('含冷水机后总功率 ' + fmt(pIn/1000,2) + ' kW，已超出单相 220 V 常见供电能力；虽然光功率 ≤2000 W 按规则属单相，实际建议按三相 380 V 供电。');
+  if(three && pChiller > 0 && !chThree && imb > 15) warnings.push('冷水机为单相负荷，只挂在 L1 上，三相不平衡度 ' + fmt(imb,1) + '%（>15%）。激光电源对三相电压不平衡敏感，N 线须与相线同截面，冷水机建议单独回路或改用三相型号。');
   if(eff < 0.2 || eff > 0.45) warnings.push('电光效率 ' + fmt(eff*100,1) + '% 偏离常见区间（25%～40%），请核对厂家实测数据。');
   if(pf < 0.7) warnings.push('功率因数 ' + fmt(pf,2) + ' 偏低，无功与视在功率显著增大，需确认是否需要补偿。');
   const wb = $('warnBox');
   wb.classList.toggle('show', warnings.length > 0);
   wb.innerHTML = warnings.map(w => '· ' + w).join('<br>');
 
-  updateBreaker(three, iPhase, pOut);
-  updateStab(three, S, pOut);
+  updateBreaker(three, iPhase, pOut, imb);
+  updateStab(three, S, pOut, imb);
 
   if(!$('viewTrans').hidden) updateTrans();
   if(!$('viewGen').hidden) updateGen();
 }
 
 /* ---------- 断路器选型 ---------- */
-function updateBreaker(three, iPhase, pOut){
+function updateBreaker(three, iPhase, pOut, imb){
   const I = iPhase, Id = I * 1.25;
   const list = three ? BRK_THREE : BRK_SINGLE;
   const pick = list.find(v => v >= Id) || null;
@@ -1137,17 +1226,22 @@ function updateBreaker(three, iPhase, pOut){
   ).join('');
 
   const notes = [];
-  notes.push('选型原则：断路器额定电流 ≥ 1.25 × 计算电流（已是含冷水机的总电流），且不得大于导线载流量，两者取交集后就近选标准档。');
+  notes.push('选型原则：断路器额定电流 ≥ 1.25 × 最大相电流（已是含冷水机的总电流），且不得大于导线载流量，两者取交集后就近选标准档。');
   notes.push(three
     ? '三相建议 3P（设备带 N 时用 3P+N，保证中性线随相线一起断开）；三相不平衡或谐波大的场合中性线不得小于相线。'
     : '单相建议 2P 或 1P+N，保证 L、N 同时断开，避免检修时中性线带电。');
+  if(three && imb > 5){
+    notes.push('冷水机为单相负荷（挂在 L1）：三相不平衡度 ' + fmt(imb,1) + '%，断路器按最大相 ' + fmt(iPhase,1) + ' A 选，N 线须与相线同截面；冷水机最好单独一路保护，避免与激光器共用一相导致过热。');
+  }else if(three){
+    notes.push('最大相 = 各相（含冷水机均分），断路器按该值选；N 线只在有单相负荷时承载电流。');
+  }
   if(three) notes.push('激光电源为整流+电容充电负载，上电瞬时可达额定 3～5 倍，用 C 曲线易误跳，优先 D 曲线；若必须用 C，需放大一档并核对电源软启动时间。');
   notes.push('上一级开关额定电流应≥本级的 1.6 倍（或按厂家选择性配合表选型），避免越级跳闸。');
   $('brNote').textContent = notes.join(' ');
 }
 
 /* ---------- 稳压器选型 ---------- */
-function updateStab(three, S, pOut){
+function updateStab(three, S, pOut, imb){
   const uL = last ? last.uL : 380, uP = last ? last.uP : 220;
   const margin = num('stMargin') > 0 ? num('stMargin') : 1.6;
   const S_kVA = S / 1000;
@@ -1187,6 +1281,7 @@ function updateStab(three, S, pOut){
   notes.push('余量系数默认 1.6，用于覆盖上电冲击（瞬时可达额定 3～5 倍）和输入电压跌到下限时的电流放大；长期低电压现场（日本 200 V、末端线路偏长的车间）可提到 2.0。');
   notes.push('经验下限取自同类设备现场配置（500 W→10 kVA、1500 W→30 kVA、2000 W→40 kVA、3000 W→50 kVA）：连续机型可略降，脉冲机型不要降。');
   if(three) notes.push('三相必须用三相一体机（TNS），不要用三台单相 TND 拼成三相——三相分调会让中性点漂移，N 线电流失控。');
+  if(three && imb > 15) notes.push('冷水机是单相负荷（只挂 L1），三相不平衡度 ' + fmt(imb,1) + '%：三相稳压器按分相调压能力有限，不平衡超过 15%～20% 时建议给冷水机单独配一台单相 TND 稳压器，主回路仍用三相 TNS，避免一相长期偏压。');
   notes.push('稳压器只稳电压，不改善谐波与功率因数；现场 THDi 偏大或波形畸变严重时放大一档或另加滤波。');
   notes.push('输入电流按电压跌到下限（−20%）计算，选输入线、端子与断路器时用这个值；输出侧按额定电压核算。');
   notes.push('安装位置：国内可直接装在总进线；海外低压制式按「变压器 → 稳压器」顺序，稳压器装在变压器二次侧，容量按二次侧电流核算。');
@@ -1195,7 +1290,7 @@ function updateStab(three, S, pOut){
 
 function clearAll(msg){
   last = null;
-  ['heroCurrent','heroPower','mP','mPLaser','mPChiller','mS','mQ','mPer','mLine','mPhase','mDesign'].forEach(id=>$(id).innerHTML='—');
+  ['heroCurrent','heroPower','mP','mPLaser','mPChiller','mS','mQ','mPer','mLine','mPhase','mChI','mImb','mDesign'].forEach(id=>$(id).innerHTML='—');
   $('mType').textContent = '—';
   $('eq1').innerHTML = $('eq2').innerHTML = $('eq3').innerHTML = $('eq4').innerHTML = '';
   $('eqNote').textContent = msg || '';
@@ -1220,10 +1315,11 @@ function clearAll(msg){
 }
 
 /* ---------- 视图一接线图 ---------- */
-function drawWires(three, current, perPhase){
+function drawWires(three, c){
   const g = $('wires');
   const x1 = 182, x2 = 806, mid = (x1+x2)/2;
   const parts = [];
+  const maxI = c.maxI, minI = c.minI, nI = c.nI, hasCh = c.hasCh, chThree = c.chThree, perPhase = c.per;
   const wire = (y, color, dir) => `<g style="color:${color}">
       <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#d8d5cc" stroke-width="5" stroke-linecap="round"/>
       <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
@@ -1231,28 +1327,42 @@ function drawWires(three, current, perPhase){
     </g>`;
 
   if(three){
+    const singleCh = hasCh && !chThree;
     const ws = [
-      {y:116, color:'#a1620a', name:'L1'},
-      {y:162, color:'#2f6b4f', name:'L2'},
-      {y:208, color:'#b3352b', name:'L3'},
-      {y:254, color:'#c2410c', name:'N'}
+      {y:116, color:'#a1620a', name:'L1', i:maxI,
+       tag: singleCh ? '激光 ' + fmt(c.iL,1) + ' + 冷水机 ' + fmt(c.chI,1)
+                     : (chThree && hasCh ? '激光 + 冷水机 均分 1/3' : '激光器 1/3')},
+      {y:162, color:'#2f6b4f', name:'L2', i:minI,
+       tag: singleCh ? '仅激光器 ' + fmt(c.iL,1) + ' A' : (chThree && hasCh ? '均分 1/3' : '激光器 1/3')},
+      {y:208, color:'#b3352b', name:'L3', i:minI,
+       tag: singleCh ? '仅激光器 ' + fmt(c.iL,1) + ' A' : (chThree && hasCh ? '均分 1/3' : '激光器 1/3')},
+      {y:254, color:'#c2410c', name:'N',  i:nI,
+       tag: singleCh ? '冷水机回流 ' + fmt(c.chI,1) + ' A' : (hasCh ? '三相均分，N 线基本无电流' : '三相平衡，N 线无电流')}
     ];
     ws.forEach(w=>{
       const isN = w.name === 'N';
       parts.push(wire(w.y, w.color, isN ? -1 : 1));
       parts.push(`<text x="${x1-16}" y="${w.y+4}" text-anchor="end" font-size="12.5" font-weight="700" fill="${w.color}">${w.name}</text>`);
-      const lbl = isN ? 'I ≈ 0 A' : fmt(current,1) + ' A';
+      const lbl = isN
+        ? (w.i > 0.05 ? 'I ≈ ' + fmt(w.i,1) + ' A' : 'I ≈ 0 A')
+        : fmt(w.i,1) + ' A';
       parts.push(`<text x="${mid + 40}" y="${w.y-9}" font-size="11.5" font-weight="700" fill="${w.color}">${lbl}</text>`);
-      if(!isN) parts.push(`<text x="${mid + 40}" y="${w.y+16}" font-size="10" fill="#8d8a81">${fmt(perPhase,0)} W / 相</text>`);
+      if(!isN) parts.push(`<text x="${mid + 40}" y="${w.y+16}" font-size="10" fill="#8d8a81">${w.tag}</text>`);
+      if(isN)  parts.push(`<text x="${mid + 40}" y="${w.y+16}" font-size="10" fill="#c2410c">${w.tag}</text>`);
     });
+    if(hasCh){
+      parts.push(`<text x="${mid}" y="316" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c2410c">冷水机 ${fmt(c.chP/1000,1)} kW · ${chThree ? '三相 380 V，每相 ' : '单相 220 V，接 L1–N，'}${fmt(c.chI,1)} A${chThree ? '' : '（只挂一相，L2/L3 无此电流）'}</text>`);
+    }
   }else{
     parts.push(wire(142, '#a1620a', 1));
     parts.push(wire(214, '#c2410c', -1));
     parts.push(`<text x="${x1-16}" y="146" text-anchor="end" font-size="12.5" font-weight="700" fill="#a1620a">L</text>`);
     parts.push(`<text x="${x1-16}" y="218" text-anchor="end" font-size="12.5" font-weight="700" fill="#c2410c">N</text>`);
-    parts.push(`<text x="${mid}" y="128" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a1620a">I = ${fmt(current,1)} A</text>`);
-    parts.push(`<text x="${mid}" y="236" text-anchor="middle" font-size="11.5" fill="#c2410c">I = ${fmt(current,1)} A（回流）</text>`);
-    parts.push(`<text x="${mid}" y="292" text-anchor="middle" font-size="10.5" fill="#8d8a81">P = ${fmt(perPhase,0)} W</text>`);
+    parts.push(`<text x="${mid}" y="128" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a1620a">I = ${fmt(maxI,1)} A</text>`);
+    if(hasCh) parts.push(`<text x="${mid}" y="162" text-anchor="middle" font-size="10.5" fill="#8d8a81">激光 ${fmt(c.iL,1)} A + 冷水机 ${fmt(c.chI,1)} A（同挂 L–N）</text>`);
+    parts.push(`<text x="${mid}" y="236" text-anchor="middle" font-size="11.5" fill="#c2410c">I = ${fmt(maxI,1)} A（回流）</text>`);
+    parts.push(`<text x="${mid}" y="${hasCh ? 272 : 292}" text-anchor="middle" font-size="10.5" fill="#8d8a81">P = ${fmt(perPhase,0)} W</text>`);
+    if(hasCh) parts.push(`<text x="${mid}" y="316" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c2410c">冷水机 ${fmt(c.chP/1000,1)} kW · 单相 220 V · ${fmt(c.chI,1)} A（与激光器共用 L–N）</text>`);
   }
   g.innerHTML = parts.join('');
 }
@@ -1632,6 +1742,8 @@ function updateGen(){
     : '风冷机型冲击主要来自激光电源电容充电，合闸瞬时可达额定 3～5 倍，余量建议 ≥1.4。'));
   if(!devThree){
     pts.push('<b>单相负载</b>：设备为单相 220 V，接三相机组时单相负荷不得超过机组容量的 1/3，并做相间平衡；长期单相运行建议直接选单相机组。');
+  }else if(last && !last.chThree && last.pChiller > 0){
+    pts.push('<b>单相冷水机</b>：冷水机是单相 220 V 负荷（约 ' + fmt(last.pChiller/1000,1) + ' kW / ' + fmt(last.iChPhase,1) + ' A），只挂在机组一相上，该相实际负担 = 激光器 1/3 + 冷水机全部；机组单相每相可用容量约为总额定的 1/3，若冷水机接近这一限值，建议把冷水机接到另一台单相机组或改用三相冷水机。');
   }
   pts.push('<b>接地形式</b>：机组中性点接地方式（TN-S / TT）须与设备接地和漏电保护匹配；移动式机组建议配隔离变压器或 30 mA 漏保。');
   pts.push('<b>环境修正</b>：海拔 ＞1000 m 每 500 m 降容 3%～5%；环温 ＞40 ℃ 每 5 ℃ 降容 3%；连续生产选 PRIME 功率，STANDBY 只允许短时过载。');
