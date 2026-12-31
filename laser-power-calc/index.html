@@ -1,0 +1,1149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<title>激光器供电参数计算器 | Laser Power Supply Calculator</title>
+<meta name="theme-color" content="#edf3fa" />
+<style>
+:root{
+  --bg:#f4f7fb;--panel:#fff;--panel2:#f8fafc;--line:#dce4ee;--text:#17283b;--muted:#68798e;
+  --blue:#1677b8;--cyan:#159eb2;--gold:#b97808;--red:#e9232d;--green:#20a56f;--purple:#6b5bd2;
+  --shadow:0 10px 30px rgba(25,48,75,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,"PingFang SC","Microsoft YaHei",Arial,sans-serif;min-height:100vh}
+.app{max-width:1500px;margin:0 auto;padding:26px 28px 34px}
+
+/* ---------- 顶栏 ---------- */
+.topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:18px;flex-wrap:wrap}
+.brandtext .eyebrow{font-size:12px;letter-spacing:2px;color:var(--blue);font-weight:700}
+.brandtext h1{margin:4px 0 0;font-size:25px;letter-spacing:.4px}
+.brandtext p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.topnote{color:#74849a;font-size:12px;text-align:right;line-height:1.7;max-width:380px}
+
+/* ---------- 视图切换 ---------- */
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tab{border:1px solid #e1e8f0;background:#fff;color:#68798e;padding:11px 18px;border-radius:12px;
+  font-size:13.5px;font-weight:700;cursor:pointer;transition:.18s;font-family:inherit}
+.tab:hover{border-color:#cfe5f6;color:var(--blue)}
+.tab.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 18px rgba(22,119,184,.22)}
+.tab .num{display:inline-block;font-size:11px;opacity:.7;margin-right:6px}
+
+/* ---------- 布局 ---------- */
+.layout{display:grid;grid-template-columns:400px minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid #e1e8f0;border-radius:18px;box-shadow:var(--shadow)}
+.controls{padding:20px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-head h2{font-size:16px;margin:0;color:#1d3045}
+.tiny{font-size:11px;color:#8a98a9;letter-spacing:.5px}
+
+/* ---------- 表单 ---------- */
+.field{margin-bottom:15px}
+.field label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  font-size:12.5px;color:#58708a;font-weight:600;margin-bottom:6px}
+.field .en-inline{font-size:9.5px;color:#9aaaba;letter-spacing:.6px;font-weight:600;margin-left:6px}
+.input-wrap{display:flex;align-items:center;gap:8px}
+input[type=number],select{
+  width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fbfdff;
+  font-size:15px;font-weight:600;color:var(--text);outline:none;font-variant-numeric:tabular-nums;
+  transition:border-color .15s,box-shadow .15s;appearance:none;font-family:inherit;
+}
+input[type=number]:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(22,119,184,.12)}
+.unit{min-width:56px;text-align:right;font-size:12px;color:#8a98a9;font-weight:600}
+select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%2368798e' stroke-width='1.6' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;cursor:pointer}
+.hint{font-size:11px;color:#8a98a9;margin-top:5px;line-height:1.55}
+.divider{height:1px;background:#eef3f8;margin:18px 0}
+.grp-title{font-size:11px;letter-spacing:1.2px;color:#8a98a9;font-weight:700;margin:0 0 10px}
+.readonly{padding:11px 12px;border:1px dashed #d8e2ee;border-radius:10px;background:#fafcfe;
+  font-size:14px;font-weight:700;color:#3c5872}
+
+/* ---------- 结果头 ---------- */
+.result-head{padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
+  font-size:12px;font-weight:700;letter-spacing:.4px;background:#eef6fd;color:var(--blue);border:1px solid #cfe5f6}
+.badge.three{background:#fdf1f2;color:var(--red);border-color:#f7d4d7}
+.badge.gold{background:#fffaf0;color:var(--gold);border-color:#f0e2c4}
+.badge.green{background:#effaf4;color:var(--green);border-color:#c8ebd9}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.hero-label{font-size:11px;color:#8a98a9;letter-spacing:.6px;font-weight:700;margin:10px 0 2px}
+.hero{font-size:42px;font-weight:800;letter-spacing:-1px;line-height:1.05;color:var(--blue);
+  font-variant-numeric:tabular-nums}
+.hero small{font-size:16px;font-weight:700;margin-left:4px;color:#7d90a6}
+.hero-sub{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.6}
+.hero-col2{border-left:1px solid #eef3f8;padding-left:20px}
+
+/* ---------- 图 ---------- */
+.diagram{padding:14px 18px 18px}
+.diagram-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;gap:12px;flex-wrap:wrap}
+.diagram-head .cn{font-size:13.5px;font-weight:700;color:#1d3045}
+.diagram-head .en{font-size:9.5px;letter-spacing:.8px;color:#9aaaba;font-weight:700;margin-left:8px}
+svg.wire{width:100%;height:auto;display:block}
+
+/* ---------- 指标卡 ---------- */
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:18px 18px 20px}
+.card{background:var(--panel2);border:1px solid #eef3f8;border-radius:13px;padding:12px 13px}
+.card .k{font-size:10.5px;color:#8a98a9;font-weight:700;letter-spacing:.4px;line-height:1.4;min-height:28px}
+.card .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.4px;margin-top:2px}
+.card .u{font-size:11px;color:#93a3b4;font-weight:600;margin-left:3px}
+.card.hl{background:#f4f9fe;border-color:#d8e9f7}
+.card.hl .v{color:var(--blue)}
+.card.gold{background:#fffdf6;border-color:#f0e2c4}
+.card.gold .v{color:var(--gold)}
+
+/* ---------- 公式 ---------- */
+.formula{padding:18px 20px 20px}
+.formula h3{font-size:13px;margin:0 0 12px;color:#1d3045}
+.eq{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:13px;line-height:2.1;
+  color:#2b3f55;background:#fafcfe;border:1px solid #eef3f8;border-radius:11px;padding:12px 14px;margin-bottom:10px;
+  overflow-x:auto;white-space:nowrap}
+.eq b{color:var(--blue);font-weight:700}
+.eq .res{color:var(--red);font-weight:700}
+.note{font-size:11.5px;color:#8a98a9;line-height:1.7}
+.warn{display:none;margin:0 20px 16px;padding:11px 14px;border-radius:11px;font-size:12.5px;line-height:1.65;
+  background:#fff8ec;border:1px solid #f6e0bc;color:#8a5a12}
+.warn.show{display:block}
+footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:center}
+
+/* ---------- 接线要点 ---------- */
+.points{padding:6px 20px 20px}
+.points h3{font-size:13px;margin:14px 0 10px;color:#1d3045}
+.points ul{margin:0;padding-left:18px}
+.points li{font-size:12.8px;line-height:1.85;color:#40566e;margin-bottom:7px}
+.points li b{color:#1d3045}
+.points li .code{font-family:Consolas,monospace;background:#f4f7fb;border-radius:5px;padding:1px 5px;font-size:12px;color:#1677b8}
+
+/* ---------- 容量档 ---------- */
+.capbar{padding:0 20px 20px}
+.capbar .row{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.chip{padding:6px 11px;border-radius:999px;border:1px solid #e1e8f0;background:#fff;
+  font-size:12px;font-weight:700;color:#7d90a6;font-variant-numeric:tabular-nums}
+.chip.on{background:#fffaf0;border-color:#e8c98f;color:var(--gold);box-shadow:0 3px 10px rgba(185,120,8,.12)}
+
+@media (max-width:1080px){
+  .layout{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .result-head{grid-template-columns:1fr}
+  .hero-col2{border-left:0;padding-left:0;border-top:1px solid #eef3f8;padding-top:14px}
+  .topnote{text-align:left}
+}
+@media (max-width:560px){
+  .app{padding:18px 14px 26px}
+  .hero{font-size:34px}
+  .tab{padding:9px 13px;font-size:12.5px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brandtext">
+      <div class="eyebrow">POWER SUPPLY &amp; TRANSFORMER CALCULATOR</div>
+      <h1>激光器供电参数计算器</h1>
+      <p>选光功率 → 判单相/三相 → 出电压、电流、功率 → 选变压器、给海外接线</p>
+    </div>
+    <div class="topnote">
+      判定规则：额定光功率 ≤ 2000 W 按单相 220 V，&gt; 2000 W 按三相 380 V。<br>
+      本页为工程估算，不作为断路器与电缆选型的唯一依据。
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-view="calc"><span class="num">①</span>供电参数</button>
+    <button class="tab" data-view="trans"><span class="num">②</span>变压器 &amp; 海外接线</button>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ===== 视图一：供电参数 ===== -->
+  <!-- ============================================================ -->
+  <div id="viewCalc" class="layout">
+
+    <div class="panel controls">
+      <div class="section-head">
+        <h2>参数输入</h2>
+        <span class="tiny">INPUT</span>
+      </div>
+
+      <p class="grp-title">激光器</p>
+
+      <div class="field">
+        <label for="powerSel">额定输出光功率<small class="en-inline">OPTICAL POWER</small></label>
+        <div class="input-wrap">
+          <select id="powerSel">
+            <option value="200">200 W</option>
+            <option value="300">300 W</option>
+            <option value="500">500 W</option>
+            <option value="800">800 W</option>
+            <option value="1000" selected>1000 W</option>
+            <option value="1500">1500 W</option>
+            <option value="2000">2000 W</option>
+            <option value="3000">3000 W</option>
+            <option value="4000">4000 W</option>
+            <option value="6000">6000 W</option>
+            <option value="12000">12000 W</option>
+            <option value="custom">自定义…</option>
+          </select>
+        </div>
+        <div class="input-wrap" id="customWrap" style="margin-top:8px;display:none">
+          <input id="powerCustom" type="number" inputmode="decimal" min="1" step="10" value="1000">
+          <span class="unit">W</span>
+        </div>
+        <div class="hint">≤ 2000 W 判为单相供电，&gt; 2000 W 判为三相供电。</div>
+      </div>
+
+      <div class="field">
+        <label for="eff">电光效率<small class="en-inline">WALL-PLUG EFFICIENCY</small></label>
+        <div class="input-wrap">
+          <input id="eff" type="number" inputmode="decimal" min="5" max="60" step="1" value="30">
+          <span class="unit">%</span>
+        </div>
+        <div class="hint" id="effHint">参考值（须按激光器手册/铭牌核实），切换功率档时自动套用。</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <p class="grp-title">供电条件</p>
+
+      <div class="field">
+        <label for="ul">线电压<small class="en-inline">LINE VOLTAGE</small></label>
+        <div class="input-wrap">
+          <input id="ul" type="number" inputmode="decimal" min="1" step="1" value="380">
+          <span class="unit">V</span>
+        </div>
+        <div class="hint">三相四线制：线电压 380 V，相电压 220 V。</div>
+      </div>
+
+      <div class="field">
+        <label for="up">相电压<small class="en-inline">PHASE VOLTAGE</small></label>
+        <div class="input-wrap">
+          <input id="up" type="number" inputmode="decimal" min="1" step="1" value="220">
+          <span class="unit">V</span>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:4px">
+        <label for="pf">功率因数<small class="en-inline">POWER FACTOR</small></label>
+        <div class="input-wrap">
+          <input id="pf" type="number" inputmode="decimal" min="0.3" max="1" step="0.01" value="0.95">
+          <span class="unit">cosφ</span>
+        </div>
+        <div class="hint">激光电源带 PFC 时通常 0.93～0.99，无 PFC 的可低至 0.6～0.8。</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel" style="margin-bottom:20px">
+        <div class="result-head">
+          <div>
+            <span class="badge" id="phaseBadge"><span class="dot"></span><span id="phaseText">单相 220 V</span></span>
+            <div class="hero-label">相电流 / 单相电流 <span style="letter-spacing:.4px;color:#a8b6c4">PHASE CURRENT</span></div>
+            <div class="hero" id="heroCurrent">—<small>A</small></div>
+            <div class="hero-sub" id="heroCurrentSub">每相承担电流</div>
+          </div>
+          <div class="hero-col2">
+            <div class="hero-label">激光器输入电功率 <span style="letter-spacing:.4px;color:#a8b6c4">INPUT POWER</span></div>
+            <div class="hero" id="heroPower" style="color:var(--gold)">—<small>kW</small></div>
+            <div class="hero-sub" id="heroPowerSub">光功率 ÷ 电光效率</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:20px">
+        <div class="diagram">
+          <div class="diagram-head">
+            <div>
+              <span class="cn" id="diagTitle">单相供电接线</span>
+              <span class="en" id="diagTitleEn">SINGLE-PHASE SUPPLY</span>
+            </div>
+            <span class="tiny" id="diagSub">L → 激光器 → N</span>
+          </div>
+          <svg class="wire" viewBox="0 0 1000 340" role="img" aria-label="供电接线示意图">
+            <defs>
+              <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 0L10 5L0 10z" fill="#8fa2b6"/>
+              </marker>
+            </defs>
+            <rect x="70" y="86" width="112" height="170" rx="14" fill="#f4f9fe" stroke="#cfe5f6"/>
+            <text x="126" y="150" text-anchor="middle" font-size="15" font-weight="700" fill="#1677b8" id="srcLabel1">220 V</text>
+            <text x="126" y="172" text-anchor="middle" font-size="10.5" fill="#8fa2b6" id="srcLabel2">SINGLE PHASE</text>
+            <text x="126" y="196" text-anchor="middle" font-size="10.5" fill="#8fa2b6" id="srcLabel3">L / N</text>
+
+            <rect x="806" y="86" width="112" height="170" rx="14" fill="#fffdf6" stroke="#f0e2c4"/>
+            <text x="862" y="150" text-anchor="middle" font-size="15" font-weight="700" fill="#b97808" id="loadLabel1">1000 W</text>
+            <text x="862" y="172" text-anchor="middle" font-size="10.5" fill="#b39a72" id="loadLabel2">LASER</text>
+            <text x="862" y="196" text-anchor="middle" font-size="10.5" fill="#b39a72" id="loadLabel3">η 30%</text>
+
+            <g id="wires"></g>
+          </svg>
+        </div>
+        <div class="warn" id="warnBox"></div>
+      </div>
+
+      <div class="panel">
+        <div class="metrics">
+          <div class="card hl">
+            <div class="k">输入有功功率<br><span style="font-weight:600;color:#a8b6c4">ACTIVE POWER</span></div>
+            <div class="v" id="mP">—<span class="u">kW</span></div>
+          </div>
+          <div class="card">
+            <div class="k">视在功率<br><span style="font-weight:600;color:#a8b6c4">APPARENT POWER</span></div>
+            <div class="v" id="mS">—<span class="u">kVA</span></div>
+          </div>
+          <div class="card">
+            <div class="k">无功功率<br><span style="font-weight:600;color:#a8b6c4">REACTIVE POWER</span></div>
+            <div class="v" id="mQ">—<span class="u">kvar</span></div>
+          </div>
+          <div class="card">
+            <div class="k">每相功率<br><span style="font-weight:600;color:#a8b6c4">PER PHASE</span></div>
+            <div class="v" id="mPer">—<span class="u">kW</span></div>
+          </div>
+          <div class="card">
+            <div class="k">线电流<br><span style="font-weight:600;color:#a8b6c4">LINE CURRENT</span></div>
+            <div class="v" id="mLine">—<span class="u">A</span></div>
+          </div>
+          <div class="card">
+            <div class="k">相电流<br><span style="font-weight:600;color:#a8b6c4">PHASE CURRENT</span></div>
+            <div class="v" id="mPhase">—<span class="u">A</span></div>
+          </div>
+          <div class="card">
+            <div class="k">参考设计电流（×1.25）<br><span style="font-weight:600;color:#a8b6c4">DESIGN MARGIN</span></div>
+            <div class="v" id="mDesign">—<span class="u">A</span></div>
+          </div>
+          <div class="card">
+            <div class="k">供电制式<br><span style="font-weight:600;color:#a8b6c4">SUPPLY TYPE</span></div>
+            <div class="v" id="mType" style="font-size:17px">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 断路器选型 ===== -->
+      <div class="panel" style="margin-top:20px">
+        <div class="result-head">
+          <div>
+            <span class="badge green" id="brBadge"><span class="dot"></span><span id="brBadgeText">微型断路器 MCB</span></span>
+            <div class="hero-label">推荐断路器<span style="letter-spacing:.4px;color:#a8b6c4">  CIRCUIT BREAKER</span></div>
+            <div class="hero" id="brHero" style="color:var(--green)">—</div>
+            <div class="hero-sub" id="brHeroSub">按计算电流 ×1.25 就近取市面标准规格</div>
+          </div>
+          <div class="hero-col2">
+            <div class="hero-label">脱扣曲线 · 极数<span style="letter-spacing:.4px;color:#a8b6c4">  CURVE · POLES</span></div>
+            <div class="hero" id="brCurve" style="font-size:26px;color:var(--blue)">—</div>
+            <div class="hero-sub" id="brCurveSub"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:20px">
+        <div class="metrics">
+          <div class="card hl">
+            <div class="k">计算电流<br><span style="font-weight:600;color:#a8b6c4">CALCULATED</span></div>
+            <div class="v" id="brI">—<span class="u">A</span></div>
+          </div>
+          <div class="card">
+            <div class="k">选型电流（×1.25）<br><span style="font-weight:600;color:#a8b6c4">DESIGN</span></div>
+            <div class="v" id="brId">—<span class="u">A</span></div>
+          </div>
+          <div class="card">
+            <div class="k">壳架等级<br><span style="font-weight:600;color:#a8b6c4">FRAME</span></div>
+            <div class="v" id="brFrame" style="font-size:15px;line-height:1.35">—</div>
+          </div>
+          <div class="card">
+            <div class="k">额定分断能力 Icu<br><span style="font-weight:600;color:#a8b6c4">BREAKING CAPACITY</span></div>
+            <div class="v" id="brIcu" style="font-size:18px">—</div>
+          </div>
+          <div class="card">
+            <div class="k">剩余电流保护<br><span style="font-weight:600;color:#a8b6c4">RCD</span></div>
+            <div class="v" id="brRcd" style="font-size:15px;line-height:1.35">—</div>
+          </div>
+          <div class="card">
+            <div class="k">参考线径（铜）<br><span style="font-weight:600;color:#a8b6c4">CABLE (REF.)</span></div>
+            <div class="v" id="brCable">—<span class="u">mm²</span></div>
+          </div>
+          <div class="card">
+            <div class="k">极数形式<br><span style="font-weight:600;color:#a8b6c4">POLES</span></div>
+            <div class="v" id="brPole" style="font-size:16px">—</div>
+          </div>
+          <div class="card">
+            <div class="k">推荐型号示例<br><span style="font-weight:600;color:#a8b6c4">EXAMPLE</span></div>
+            <div class="v" id="brModel" style="font-size:15px;line-height:1.35">—</div>
+          </div>
+        </div>
+        <div class="capbar" style="padding-top:0">
+          <div class="note" style="font-size:11px">市面常见额定电流档（A）：</div>
+          <div class="row" id="brRow"></div>
+          <div class="note" style="margin-top:12px" id="brNote"></div>
+        </div>
+      </div>
+
+      <div class="panel formula" style="margin-top:20px">
+        <h3>计算过程（代入实际数值）</h3>
+        <div class="eq" id="eq1"></div>
+        <div class="eq" id="eq2"></div>
+        <div class="eq" id="eq3"></div>
+        <div class="eq" id="eq4"></div>
+        <div class="note" id="eqNote"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ===== 视图二：变压器 & 海外接线 ===== -->
+  <!-- ============================================================ -->
+  <div id="viewTrans" class="layout" hidden>
+
+    <div class="panel controls">
+      <div class="section-head">
+        <h2>现场电源</h2>
+        <span class="tiny">SITE SUPPLY</span>
+      </div>
+
+      <div class="field">
+        <label for="region">电网制式<small class="en-inline">SUPPLY SYSTEM</small></label>
+        <div class="input-wrap">
+          <select id="region">
+            <option value="cn3" selected>中国 · 三相四线 380/220 V 50 Hz</option>
+            <option value="cn1">中国 · 单相 220 V 50 Hz</option>
+            <option value="jp1">日本 · 单相 200 V 50/60 Hz</option>
+            <option value="jp3">日本 · 三相三线 200 V 50/60 Hz</option>
+            <option value="jp3_400">日本 · 三相四线 400/230 V 50/60 Hz</option>
+            <option value="us3_480">美国 · 三相三线 480 V 60 Hz</option>
+            <option value="us3_240">美国 · 三相三线 240 V（Δ）60 Hz</option>
+            <option value="us3_208">美国 · 三相四线 208Y/120 V 60 Hz</option>
+            <option value="us1_240">美国 · 单相三线 120/240 V 分相 60 Hz</option>
+          </select>
+        </div>
+        <div class="hint" id="regionHint">设备按三相 380 V 接入，现场已有 380 V 可直接取电。</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <p class="grp-title">设备侧</p>
+
+      <div class="field">
+        <label>设备需求电压<small class="en-inline">LOAD VOLTAGE</small></label>
+        <div class="readonly" id="loadVolt">三相 380 V</div>
+        <div class="hint">由 ① 页的单/三相判定自动决定：≤2000 W 单相 220 V，&gt;2000 W 三相 380 V。</div>
+      </div>
+
+      <div class="field">
+        <label>设备视在功率<small class="en-inline">LOAD kVA</small></label>
+        <div class="readonly" id="loadKva">—</div>
+        <div class="hint">取自 ① 页的 S = P<sub>电</sub> ÷ cosφ。</div>
+      </div>
+
+      <div class="field">
+        <label for="margin">容量余量系数<small class="en-inline">MARGIN</small></label>
+        <div class="input-wrap">
+          <input id="margin" type="number" inputmode="decimal" min="1" max="2" step="0.05" value="1.25">
+          <span class="unit">×</span>
+        </div>
+        <div class="hint">连续满载生产建议 1.25～1.5；激光电源整流负载谐波较大，可再放大一档。</div>
+      </div>
+
+      <div class="field" style="margin-bottom:4px">
+        <label for="freq">设备频率适配<small class="en-inline">FREQUENCY</small></label>
+        <div class="input-wrap">
+          <select id="freq">
+            <option value="match">与现场一致</option>
+            <option value="50on60">50 Hz 设备用于 60 Hz 现场</option>
+            <option value="60on50">60 Hz 设备用于 50 Hz 现场</option>
+          </select>
+        </div>
+        <div class="hint">变压器按 50 Hz 设计用于 60 Hz 是安全的；反向需降容（U/f 增大约 20%）。</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel" style="margin-bottom:20px">
+        <div class="result-head">
+          <div>
+            <span class="badge gold" id="trBadge"><span class="dot"></span><span id="trBadgeText">无需变压器</span></span>
+            <div class="hero-label">建议变压器容量 <span style="letter-spacing:.4px;color:#a8b6c4">TRANSFORMER RATING</span></div>
+            <div class="hero" id="heroKva" style="color:var(--gold)">—<small>kVA</small></div>
+            <div class="hero-sub" id="heroKvaSub">按标准容量档向上取</div>
+          </div>
+          <div class="hero-col2">
+            <div class="hero-label">变比 / 接线组别 <span style="letter-spacing:.4px;color:#a8b6c4">RATIO / VECTOR GROUP</span></div>
+            <div class="hero" id="heroRatio" style="font-size:26px;color:var(--blue)">—</div>
+            <div class="hero-sub" id="heroRatioSub">须与变压器厂家及当地供电规范核对</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:20px">
+        <div class="diagram">
+          <div class="diagram-head">
+            <div>
+              <span class="cn" id="trDiagTitle">现场电源 → 变压器 → 激光器</span>
+              <span class="en" id="trDiagTitleEn">SUPPLY → TRANSFORMER → LASER</span>
+            </div>
+            <span class="tiny" id="trDiagSub"></span>
+          </div>
+          <svg class="wire" viewBox="0 0 1000 340" role="img" aria-label="变压器接线示意图">
+            <defs>
+              <marker id="arw2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 0L10 5L0 10z" fill="#8fa2b6"/>
+              </marker>
+            </defs>
+            <rect x="46" y="80" width="104" height="180" rx="14" fill="#f4f9fe" stroke="#cfe5f6"/>
+            <text x="98" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#1677b8" id="siteV1">380 V</text>
+            <text x="98" y="171" text-anchor="middle" font-size="10" fill="#8fa2b6" id="siteV2">SITE</text>
+            <text x="98" y="192" text-anchor="middle" font-size="10" fill="#8fa2b6" id="siteV3"></text>
+
+            <rect x="420" y="80" width="160" height="180" rx="14" fill="#fffdf6" stroke="#f0e2c4"/>
+            <text x="500" y="130" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b97808" id="trName">TRANSFORMER</text>
+            <text x="500" y="153" text-anchor="middle" font-size="15" font-weight="800" fill="#b97808" id="trKvaTxt">—</text>
+            <text x="500" y="176" text-anchor="middle" font-size="11" fill="#b39a72" id="trRatioTxt"></text>
+            <text x="500" y="198" text-anchor="middle" font-size="10.5" fill="#b39a72" id="trGroupTxt"></text>
+            <text x="500" y="222" text-anchor="middle" font-size="10" fill="#c0ab88" id="trFreqTxt"></text>
+
+            <rect x="850" y="80" width="104" height="180" rx="14" fill="#f7f9fc" stroke="#dde7f1"/>
+            <text x="902" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#3c5872" id="ldV1">380 V</text>
+            <text x="902" y="171" text-anchor="middle" font-size="10" fill="#8fa2b6" id="ldV2">LASER</text>
+            <text x="902" y="192" text-anchor="middle" font-size="10" fill="#8fa2b6" id="ldV3"></text>
+
+            <g id="trWires"></g>
+          </svg>
+        </div>
+        <div class="warn" id="trWarn"></div>
+      </div>
+
+      <div class="panel" style="margin-bottom:20px">
+        <div class="metrics">
+          <div class="card gold">
+            <div class="k">选型容量<br><span style="font-weight:600;color:#c0ab88">SELECTED</span></div>
+            <div class="v" id="mTrCap">—<span class="u">kVA</span></div>
+          </div>
+          <div class="card">
+            <div class="k">计算需求<br><span style="font-weight:600;color:#a8b6c4">REQUIRED</span></div>
+            <div class="v" id="mTrReq">—<span class="u">kVA</span></div>
+          </div>
+          <div class="card">
+            <div class="k">一次侧电流<br><span style="font-weight:600;color:#a8b6c4">PRIMARY CURRENT</span></div>
+            <div class="v" id="mI1">—<span class="u">A</span></div>
+          </div>
+          <div class="card">
+            <div class="k">二次侧电流<br><span style="font-weight:600;color:#a8b6c4">SECONDARY CURRENT</span></div>
+            <div class="v" id="mI2">—<span class="u">A</span></div>
+          </div>
+          <div class="card">
+            <div class="k">负载率（设备/选型）<br><span style="font-weight:600;color:#a8b6c4">LOAD FACTOR</span></div>
+            <div class="v" id="mLoad">—<span class="u">%</span></div>
+          </div>
+          <div class="card">
+            <div class="k">是否需变压器<br><span style="font-weight:600;color:#a8b6c4">TRANSFORMER</span></div>
+            <div class="v" id="mNeed" style="font-size:17px">—</div>
+          </div>
+          <div class="card">
+            <div class="k">建议变压器型式<br><span style="font-weight:600;color:#a8b6c4">TYPE</span></div>
+            <div class="v" id="mTrType" style="font-size:15px;line-height:1.35">—</div>
+          </div>
+          <div class="card">
+            <div class="k">频率处理<br><span style="font-weight:600;color:#a8b6c4">FREQUENCY</span></div>
+            <div class="v" id="mFreq" style="font-size:15px;line-height:1.35">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:20px">
+        <div class="points">
+          <h3>现场接线与注意事项</h3>
+          <ul id="pointList"></ul>
+        </div>
+        <div class="capbar">
+          <div class="note" style="font-size:11px">标准容量档（kVA）：</div>
+          <div class="row" id="capRow"></div>
+        </div>
+      </div>
+
+      <div class="panel formula">
+        <h3>选型计算过程</h3>
+        <div class="eq" id="teq1"></div>
+        <div class="eq" id="teq2"></div>
+        <div class="eq" id="teq3"></div>
+        <div class="eq" id="teq4"></div>
+        <div class="note">变压器容量还须叠加辅机（水冷机、送丝机、控制柜）负荷与同时系数；激光电源为整流性负载，谐波含量较高，重要工况建议选 K 系数变压器或再放大一档，并核对阻抗电压 4%～6%、温升与防护等级。断路器按一次侧 I₁×1.25、二次侧 I₂×1.25 就近取市面标准档（一次侧 ≥25 kA 塑壳或 6 kA 微断，二次侧按 ① 页结果）。</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    电光效率（wall-plug efficiency）为整机输入电功率与输出光功率之比，不同厂商、不同功率段差异较大，正式报价与现场供电设计前请以激光器手册或铭牌数据复核。<br>
+    本页仅做电气参数估算，未包含水冷机、送丝机、控制柜等辅机功耗；海外接线须同时遵守当地电气规范与供电方要求。
+  </footer>
+</div>
+
+<script>
+/* ================= 通用工具 ================= */
+const $ = id => document.getElementById(id);
+const POWER_THRESHOLD = 2000;
+const STD_KVA = [5,10,15,20,25,30,40,50,63,80,100,125,160,200,250,315,400];
+
+/* 市面常见断路器额定电流档（A）与铜芯参考线径 */
+const BRK_SINGLE = [6,10,16,20,25,32,40,50,63];
+const BRK_THREE  = [16,20,25,32,40,50,63,80,100,125,160,200,250];
+const CABLE_MM2  = {6:1.5,10:1.5,16:2.5,20:2.5,25:4,32:6,40:10,50:10,63:16,80:25,100:35,125:50,160:70,200:95,250:120};
+
+const EFF_BY_POWER = [
+  {max:500,  eff:28, note:'小功率脉冲/连续，效率约 25%～30%'},
+  {max:1000, eff:30, note:'1000 W 级连续，效率约 28%～33%'},
+  {max:1500, eff:31, note:'1500 W 级连续，效率约 29%～34%'},
+  {max:2000, eff:32, note:'2000 W 级连续，效率约 30%～35%'},
+  {max:4000, eff:35, note:'3000～4000 W 级连续，效率约 33%～38%'},
+  {max:12000,eff:38, note:'6000 W 以上级连续，效率约 36%～42%'}
+];
+function effRow(power){
+  return EFF_BY_POWER.find(r => power <= r.max) || EFF_BY_POWER[EFF_BY_POWER.length-1];
+}
+const num = id => Number($(id).value);
+const ok  = v => Number.isFinite(v) && v > 0;
+function fmt(v,n=1){
+  if(!Number.isFinite(v)) return '—';
+  return v.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n});
+}
+function ceilStd(kva){
+  return STD_KVA.find(v => v >= kva) || STD_KVA[STD_KVA.length-1];
+}
+
+/* ================= 视图切换 ================= */
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b === btn));
+    const v = btn.dataset.view;
+    $('viewCalc').hidden = v !== 'calc';
+    $('viewTrans').hidden = v !== 'trans';
+    if(v === 'trans') updateTrans();
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+/* ================= 视图一：供电参数 ================= */
+$('powerSel').addEventListener('change', e=>{
+  const custom = e.target.value === 'custom';
+  $('customWrap').style.display = custom ? 'flex' : 'none';
+  if(!custom){ $('powerCustom').value = e.target.value; syncEff(); }
+  update();
+});
+$('powerCustom').addEventListener('input', ()=>{ syncEff(); update(); });
+['eff','ul','up','pf'].forEach(id => $(id).addEventListener('input', update));
+
+function syncEff(){
+  const p = currentPower();
+  if(!ok(p)) return;
+  const row = effRow(p);
+  $('eff').value = row.eff;
+  $('effHint').textContent = row.note + '；可手动修改为厂家实测值。';
+}
+function currentPower(){
+  const v = $('powerSel').value;
+  return v === 'custom' ? num('powerCustom') : Number(v);
+}
+
+let last = null;
+
+function update(){
+  const pOut = currentPower();
+  const eff  = num('eff') / 100;
+  const pf   = num('pf');
+  const uL   = num('ul');
+  const uP   = num('up');
+
+  if(!ok(pOut) || !ok(eff) || !ok(pf) || !ok(uL) || !ok(uP) || pf > 1){
+    clearAll('请检查输入：功率、电压、效率均需为正数，功率因数需在 0.3～1 之间');
+    return;
+  }
+
+  const three = pOut > POWER_THRESHOLD;
+  const pIn = pOut / eff;
+  const S = pIn / pf;
+  const Q = Math.sqrt(Math.max(0, S*S - pIn*pIn));
+  const perPhase = pIn / (three ? 3 : 1);
+  const iPhase = three ? pIn / (Math.sqrt(3) * uL * pf) : pIn / (uP * pf);
+  const iLine = three ? iPhase : null;
+
+  last = {pOut,eff,pf,uL,uP,three,pIn,S,Q,perPhase,iPhase,iLine};
+
+  const badge = $('phaseBadge');
+  badge.classList.toggle('three', three);
+  $('phaseText').textContent = three ? '三相 380 V 四线' : '单相 220 V';
+
+  $('heroCurrent').innerHTML = fmt(iPhase,1) + '<small>A</small>';
+  $('heroCurrentSub').textContent = three ? '星形接法：线电流 = 相电流' : 'L 线电流，N 线回流';
+  $('heroPower').innerHTML   = fmt(pIn/1000,2) + '<small>kW</small>';
+  $('heroPowerSub').textContent = fmt(pOut,0) + ' W 光功率 ÷ ' + fmt(eff*100,0) + '% 效率';
+
+  $('mP').innerHTML    = fmt(pIn/1000,2) + '<span class="u">kW</span>';
+  $('mS').innerHTML    = fmt(S/1000,2)   + '<span class="u">kVA</span>';
+  $('mQ').innerHTML    = fmt(Q/1000,2)   + '<span class="u">kvar</span>';
+  $('mPer').innerHTML  = fmt(perPhase/1000,2) + '<span class="u">kW</span>';
+  $('mLine').innerHTML = three ? fmt(iLine,1) + '<span class="u">A</span>' : '—';
+  $('mPhase').innerHTML= fmt(iPhase,1)   + '<span class="u">A</span>';
+  $('mDesign').innerHTML = fmt(iPhase*1.25,1) + '<span class="u">A</span>';
+  $('mType').textContent = three ? '三相 380 V' : '单相 220 V';
+
+  $('srcLabel1').textContent = three ? '380 V' : uP + ' V';
+  $('srcLabel2').textContent = three ? 'THREE PHASE' : 'SINGLE PHASE';
+  $('srcLabel3').textContent = three ? 'L1 L2 L3 N' : 'L / N';
+  $('loadLabel1').textContent = fmt(pOut,0) + ' W';
+  $('loadLabel2').textContent = 'LASER';
+  $('loadLabel3').textContent = 'η ' + fmt(eff*100,0) + '%';
+  $('diagTitle').textContent = three ? '三相四线供电接线' : '单相供电接线';
+  $('diagTitleEn').textContent = three ? 'THREE-PHASE SUPPLY' : 'SINGLE-PHASE SUPPLY';
+  $('diagSub').textContent = three ? 'L1/L2/L3 + N，每相 1/3 负荷' : 'L → 激光器 → N';
+  drawWires(three, iPhase, perPhase);
+
+  $('eq1').innerHTML = 'P<sub>电</sub> = P<sub>光</sub> ÷ η = <b>' + fmt(pOut,0) + '</b> ÷ <b>' + fmt(eff*100,1) + '%</b> = <span class="res">' + fmt(pIn,0) + ' W</span>';
+  if(three){
+    $('eq2').innerHTML = 'I<sub>线</sub> = P<sub>电</sub> ÷ (√3 × U<sub>线</sub> × cosφ) = ' + fmt(pIn,0) + ' ÷ (1.732 × ' + fmt(uL,0) + ' × ' + fmt(pf,2) + ') = <span class="res">' + fmt(iPhase,2) + ' A</span>';
+    $('eq3').innerHTML = '每相功率 = P<sub>电</sub> ÷ 3 = ' + fmt(pIn,0) + ' ÷ 3 = <span class="res">' + fmt(perPhase,0) + ' W</span>；星形接法 I<sub>相</sub> = I<sub>线</sub> = ' + fmt(iPhase,2) + ' A，中性线电流 ≈ 0 A';
+  }else{
+    $('eq2').innerHTML = 'I = P<sub>电</sub> ÷ (U<sub>相</sub> × cosφ) = ' + fmt(pIn,0) + ' ÷ (' + fmt(uP,0) + ' × ' + fmt(pf,2) + ') = <span class="res">' + fmt(iPhase,2) + ' A</span>';
+    $('eq3').innerHTML = '单相负荷由 L、N 各承载 ' + fmt(iPhase,2) + ' A，P<sub>电</sub> 全部由该相承担 = ' + fmt(pIn,0) + ' W';
+  }
+  $('eq4').innerHTML = 'S = P<sub>电</sub> ÷ cosφ = ' + fmt(S,0) + ' VA，Q = √(S² − P²) = <span class="res">' + fmt(Q,0) + ' var</span>';
+  $('eqNote').textContent = three
+    ? '注：三相按星形（Y）接法计算；若为三角形接法，线电流 = √3 × 相电流，需另行核算。'
+    : '注：单相按 L/N 两线制计算，未考虑启动冲击电流与电源软启动时间。';
+
+  const warnings = [];
+  if(!three && iPhase > 32) warnings.push('单相电流已达 ' + fmt(iPhase,1) + ' A，超过常见 32 A 单相回路能力，实际应考虑三相供电或加大进线容量。');
+  if(!three && iPhase > 25 && iPhase <= 32) warnings.push('单相电流 ' + fmt(iPhase,1) + ' A，需配 32 A 及以上回路，插座/接线端子须按 32 A 规格。');
+  if(eff < 0.2 || eff > 0.45) warnings.push('电光效率 ' + fmt(eff*100,1) + '% 偏离常见区间（25%～40%），请核对厂家实测数据。');
+  if(pf < 0.7) warnings.push('功率因数 ' + fmt(pf,2) + ' 偏低，无功与视在功率显著增大，需确认是否需要补偿。');
+  const wb = $('warnBox');
+  wb.classList.toggle('show', warnings.length > 0);
+  wb.innerHTML = warnings.map(w => '· ' + w).join('<br>');
+
+  updateBreaker(three, iPhase, pOut);
+
+  if(!$('viewTrans').hidden) updateTrans();
+}
+
+/* ---------- 断路器选型 ---------- */
+function updateBreaker(three, iPhase, pOut){
+  const I = iPhase, Id = I * 1.25;
+  const list = three ? BRK_THREE : BRK_SINGLE;
+  const pick = list.find(v => v >= Id) || null;
+  const curve = three ? 'D' : 'C';
+
+  $('brI').innerHTML  = fmt(I,1)  + '<span class="u">A</span>';
+  $('brId').innerHTML = fmt(Id,1) + '<span class="u">A</span>';
+
+  if(!pick){
+    $('brHero').textContent = '超出微断范围';
+    $('brHeroSub').textContent = '需选塑壳断路器，由厂家按短路电流核算';
+    $('brCurve').textContent = '—';
+    $('brCurveSub').textContent = '';
+    $('brFrame').textContent = 'MCCB 塑壳';
+    $('brIcu').textContent = '≥25 kA';
+    $('brRcd').textContent = three ? '300 mA B 型' : '30 mA B 型';
+    $('brCable').innerHTML = '按 250 A 以上核算';
+    $('brPole').textContent = three ? '3P / 3P+N' : '2P';
+    $('brModel').textContent = '需专项选型';
+    $('brRow').innerHTML = list.map(v => '<span class="chip">' + v + '</span>').join('');
+    $('brNote').textContent = '该电流已超出常见微断 63 A 档位，需选塑壳断路器（如 NM1、NSX、CM3 系列）。';
+    $('brBadgeText').textContent = '塑壳断路器 MCCB';
+    $('brBadge').classList.remove('green');
+    return;
+  }
+
+  const isMccb = pick > 63;
+  const title = curve + pick + ' · ' + (three ? '3P' : '2P');
+  $('brHero').textContent = title;
+  $('brHeroSub').textContent = '计算 ' + fmt(I,1) + ' A × 1.25 = ' + fmt(Id,1) + ' A → 取 ' + pick + ' A 档';
+  $('brCurve').textContent = curve + ' 曲线 · ' + (three ? '3P' : '2P');
+  $('brCurveSub').textContent = three
+    ? 'D 曲线磁脱扣 10～20 In，抗激光电源上电充电冲击'
+    : 'C 曲线磁脱扣 5～10 In，兼顾冲击与灵敏度';
+
+  $('brBadgeText').textContent = isMccb ? '塑壳断路器 MCCB' : '微型断路器 MCB';
+  $('brBadge').classList.toggle('green', !isMccb);
+
+  $('brFrame').textContent = isMccb ? 'MCCB 塑壳（100～250 壳架）' : 'MCB 微断 63 壳架';
+  $('brIcu').textContent = isMccb ? '≥25 kA（主进线）' : '≥6 kA（末端配电）';
+  $('brRcd').textContent = three ? '300 mA · B 型' : '30 mA · B 型';
+  $('brCable').innerHTML = '≥' + CABLE_MM2[pick] + '<span class="u">mm²</span>';
+  $('brPole').textContent = three ? '3P（带 N 用 3P+N）' : '2P 或 1P+N';
+  $('brModel').textContent = isMccb
+    ? (pick + 'A 塑壳 3P（NM1-125S / NSX100）')
+    : (curve + pick + (three ? ' 3P' : ' 2P') + '（NXB-63 / iC65N）');
+
+  $('brRow').innerHTML = list.map(v =>
+    '<span class="chip' + (v === pick ? ' on' : '') + '">' + v + '</span>'
+  ).join('');
+
+  const notes = [];
+  notes.push('选型原则：断路器额定电流 ≥ 1.25 × 计算电流，且不得大于导线载流量，两者取交集后就近选标准档。');
+  notes.push(three
+    ? '三相建议 3P（设备带 N 时用 3P+N，保证中性线随相线一起断开）；三相不平衡或谐波大的场合中性线不得小于相线。'
+    : '单相建议 2P 或 1P+N，保证 L、N 同时断开，避免检修时中性线带电。');
+  if(three) notes.push('激光电源为整流+电容充电负载，上电瞬时可达额定 3～5 倍，用 C 曲线易误跳，优先 D 曲线；若必须用 C，需放大一档并核对电源软启动时间。');
+  notes.push('上一级开关额定电流应≥本级的 1.6 倍（或按厂家选择性配合表选型），避免越级跳闸。');
+  $('brNote').textContent = notes.join(' ');
+}
+
+function clearAll(msg){
+  last = null;
+  ['heroCurrent','heroPower','mP','mS','mQ','mPer','mLine','mPhase','mDesign'].forEach(id=>$(id).innerHTML='—');
+  $('mType').textContent = '—';
+  $('eq1').innerHTML = $('eq2').innerHTML = $('eq3').innerHTML = $('eq4').innerHTML = '';
+  $('eqNote').textContent = msg || '';
+  ['brI','brId','brFrame','brIcu','brRcd','brCable','brPole','brModel','brHero','brCurve'].forEach(id=>$(id).innerHTML='—');
+  $('brHeroSub').textContent = '';
+  $('brCurveSub').textContent = '';
+  $('brBadgeText').textContent = '待计算';
+  $('brRow').innerHTML = '';
+  $('brNote').textContent = '';
+  const wb = $('warnBox');
+  wb.classList.add('show');
+  wb.textContent = msg || '请检查输入';
+}
+
+/* ---------- 视图一接线图 ---------- */
+function drawWires(three, current, perPhase){
+  const g = $('wires');
+  const x1 = 182, x2 = 806, mid = (x1+x2)/2;
+  const parts = [];
+  const wire = (y, color, dir) => `<g style="color:${color}">
+      <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#b9c8d8" stroke-width="5" stroke-linecap="round"/>
+      <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+      <line x1="${mid}" y1="${y}" x2="${mid + 26*dir}" y2="${y}" stroke="#8fa2b6" stroke-width="2" marker-end="url(#arw)"/>
+    </g>`;
+
+  if(three){
+    const ws = [
+      {y:116, color:'#b97808', name:'L1'},
+      {y:162, color:'#20a56f', name:'L2'},
+      {y:208, color:'#e9232d', name:'L3'},
+      {y:254, color:'#1677b8', name:'N'}
+    ];
+    ws.forEach(w=>{
+      const isN = w.name === 'N';
+      parts.push(wire(w.y, w.color, isN ? -1 : 1));
+      parts.push(`<text x="${x1-16}" y="${w.y+4}" text-anchor="end" font-size="12.5" font-weight="700" fill="${w.color}">${w.name}</text>`);
+      const lbl = isN ? 'I ≈ 0 A' : fmt(current,1) + ' A';
+      parts.push(`<text x="${mid + 40}" y="${w.y-9}" font-size="11.5" font-weight="700" fill="${w.color}">${lbl}</text>`);
+      if(!isN) parts.push(`<text x="${mid + 40}" y="${w.y+16}" font-size="10" fill="#9aaaba">${fmt(perPhase,0)} W / 相</text>`);
+    });
+  }else{
+    parts.push(wire(142, '#b97808', 1));
+    parts.push(wire(214, '#1677b8', -1));
+    parts.push(`<text x="${x1-16}" y="146" text-anchor="end" font-size="12.5" font-weight="700" fill="#b97808">L</text>`);
+    parts.push(`<text x="${x1-16}" y="218" text-anchor="end" font-size="12.5" font-weight="700" fill="#1677b8">N</text>`);
+    parts.push(`<text x="${mid}" y="128" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b97808">I = ${fmt(current,1)} A</text>`);
+    parts.push(`<text x="${mid}" y="236" text-anchor="middle" font-size="11.5" fill="#1677b8">I = ${fmt(current,1)} A（回流）</text>`);
+    parts.push(`<text x="${mid}" y="292" text-anchor="middle" font-size="10.5" fill="#9aaaba">P = ${fmt(perPhase,0)} W</text>`);
+  }
+  g.innerHTML = parts.join('');
+}
+
+/* ================= 视图二：电网制式数据 ================= */
+const REGIONS = {
+  cn3:{
+    name:'中国 三相四线 380/220 V', src:'3P', u1:380, u1n:220, freq:50,
+    need:false, type:'无需变压器（直连）', ratio:'—', group:'—',
+    lines:[{n:'L1',c:'#b97808'},{n:'L2',c:'#20a56f'},{n:'L3',c:'#e9232d'},{n:'N',c:'#1677b8'}],
+    hint:'设备按三相 380 V 接入，现场已有 380 V 可直接取电。',
+    sub:'380 V 直连',
+    pts:[
+      '<b>直接取电</b>：L1/L2/L3 + N + PE，相序 L1→U、L2→V、L3→W，接反会导致水冷机与伺服反转。',
+      '<b>进线保护</b>：断路器按相电流 1.25 倍选，漏电保护按设备是否带隔离变压器决定（变频/整流负载建议选 B 型或加隔离）。',
+      '<b>电缆校核</b>：按载流量与压降双条件选，长距离建议压降 ≤5%（380 V 系统即 ≤19 V）。',
+      '<b>电压偏差</b>：现场长期高于 400 V 或低于 360 V 时加装稳压器，避免激光电源报过/欠压。'
+    ]
+  },
+  cn1:{
+    name:'中国 单相 220 V', src:'1P', u1:220, u1n:0, freq:50,
+    need:true, type:'单相变压器（仅单相设备）', ratio:'220 V / 220 V 隔离', group:'1φ',
+    lines:[{n:'L',c:'#b97808'},{n:'N',c:'#1677b8'}],
+    hint:'现场只有单相 220 V，无法直接产生三相 380 V。',
+    sub:'单相取电',
+    pts:[
+      '<b>单相设备</b>：可直接接入或经 1:1 隔离变压器，容量按视在功率 ×1.25 选。',
+      '<b>三相设备</b>：单相电源不能直接变出三相 380 V，必须申请三相受电，或采用变频器/旋转式相变换器（波形与容量需评估，激光电源对相不平衡敏感）。',
+      '<b>回路能力</b>：单相回路常见 32 A 上限，超过 7 kW 基本无法单相供电。'
+    ]
+  },
+  jp1:{
+    name:'日本 单相 200 V', src:'1P', u1:200, u1n:0, freq:0,
+    need:true, type:'单相升压变压器', ratio:'200 V / 220 V', group:'1φ',
+    lines:[{n:'L',c:'#b97808'},{n:'N',c:'#1677b8'}],
+    hint:'日本单相 200 V 为两线制，无中性线，仅能带单相负荷。',
+    sub:'单相 200 V',
+    pts:[
+      '<b>制式</b>：单相两线 200 V（对地不接地或一侧接地，随现场而定），东日本 50 Hz、西日本 60 Hz，须按所在地确认。',
+      '<b>单相设备</b>：用 200/220 V 单相升压变压器，容量按视在功率 ×1.25；二次侧建议做成 220 V 并重新接地。',
+      '<b>三相设备</b>：单相 200 V 无法供三相 380 V 激光器，必须申请三相 200 V 受电或配相变换器。',
+      '<b>插座</b>：日本 200 V 常用 NEMA 6-20/6-30 或端子排，不要用 100 V 插座转接。'
+    ]
+  },
+  jp3:{
+    name:'日本 三相三线 200 V', src:'3P', u1:200, u1n:0, freq:0,
+    need:true, type:'三相升压变压器', ratio:'200 V / 380 V', group:'Dyn11',
+    lines:[{n:'L1',c:'#b97808'},{n:'L2',c:'#20a56f'},{n:'L3',c:'#e9232d'}],
+    hint:'日本工业常用三相三线 200 V，中性点不接地，没有 N 线。',
+    sub:'200 V → 380 V',
+    pts:[
+      '<b>没有 N 线</b>：三相三线 200 V 中性点不接地（或高阻接地），380 V 设备所需的中性线必须由变压器二次侧 Y 接点重新建立并接地，禁止借用现场 N。',
+      '<b>组别</b>：一次 Δ、二次 Y（Dyn11 或 Dyn1），二次中性点单独打接地极（接地电阻按当地规范，日本常见 ≤10 Ω/≤5 Ω）。',
+      '<b>相序</b>：日本三相 200 V 相序与国内一致（U-V-W），但现场接线颜色不统一，必须实测相序后再送电。',
+      '<b>频率</b>：东日本 50 Hz、西日本 60 Hz。变压器按 50 Hz 设计可用于 60 Hz；反向需降容。激光电源多标 50/60 Hz，水冷机与电机须核对铭牌。'
+    ]
+  },
+  jp3_400:{
+    name:'日本 三相四线 400/230 V', src:'3P', u1:400, u1n:230, freq:0,
+    need:false, type:'可直连（需核对过压裕度）', ratio:'400 V / 380 V 降压（如需）', group:'Dyn11',
+    lines:[{n:'L1',c:'#b97808'},{n:'L2',c:'#20a56f'},{n:'L3',c:'#e9232d'},{n:'N',c:'#1677b8'}],
+    hint:'400 V 级系统为 400/230 V，相对 380 V 高约 5.3%。',
+    sub:'400 V 直接使用',
+    pts:[
+      '<b>电压裕度</b>：400 V 相对 380 V 为 +5.3%，多数设备允许 ±10% 可直接使用，但须核对铭牌与过压保护整定（建议按 400 V 上限整定）。',
+      '<b>严格要求 380 V</b>：用 400/380 降压变压器，容量按视在功率 ×1.25。',
+      '<b>相电压差异</b>：230 V 高于国内 220 V，单相辅机（水泵、风机、控制电源）须确认耐压与整定。',
+      '<b>中性线</b>：四线制可取得 N，但谐波较大时中性线截面不得小于相线。'
+    ]
+  },
+  us3_480:{
+    name:'美国 三相三线 480 V', src:'3P', u1:480, u1n:0, freq:60,
+    need:true, type:'三相降压变压器', ratio:'480 V / 380 V', group:'Dyn11',
+    lines:[{n:'L1',c:'#b97808'},{n:'L2',c:'#20a56f'},{n:'L3',c:'#e9232d'}],
+    hint:'美国工业主力制式，480 V 三相三线（或 480Y/277 四线），60 Hz。',
+    sub:'480 V → 380 V',
+    pts:[
+      '<b>接线</b>：480 V 侧三相三线 + PE；若为 480Y/277，只取三根相线，277 V 相电压不能当 220 V 用。',
+      '<b>组别</b>：一次 Δ、二次 Y（Dyn11），二次中性点现场接地并引出 N。',
+      '<b>规范</b>：按 NEC 选线、选用 UL 认证断路器与端子；接地按当地 AHJ 要求，中性点接地与设备接地分开到接地排。',
+      '<b>频率</b>：60 Hz 现场，激光电源一般 50/60 Hz 兼容，水冷机/电机需核对 60 Hz 铭牌。'
+    ]
+  },
+  us3_240:{
+    name:'美国 三相三线 240 V（Δ）', src:'3P', u1:240, u1n:0, freq:60,
+    need:true, type:'三相升压变压器', ratio:'240 V / 380 V', group:'Dyn11',
+    lines:[{n:'L1',c:'#b97808'},{n:'L2',c:'#20a56f'},{n:'L3',c:'#e9232d'}],
+    hint:'240 V 三角形系统（三相三线），常见于中小工厂，无中性线。',
+    sub:'240 V → 380 V',
+    pts:[
+      '<b>三角形系统</b>：可能是角接地（corner-grounded）或高阻接地，一次侧只能 Δ 接，二次侧重新建立 Y 接中性点。',
+      '<b>电压</b>：240 V 升到 380 V 变比 1.583，低压侧电流较大，一次侧进线与开关按一次电流校核。',
+      '<b>不能用 120 V 相</b>：三角形系统没有 120 V 相电压，单相辅机需另配 240/120 V 小变压器。',
+      '<b>频率</b>：60 Hz，同 480 V 系统注意事项。'
+    ]
+  },
+  us3_208:{
+    name:'美国 三相四线 208Y/120 V', src:'3P', u1:208, u1n:120, freq:60,
+    need:true, type:'三相升压变压器', ratio:'208 V / 380 V', group:'Dyn11',
+    lines:[{n:'L1',c:'#b97808'},{n:'L2',c:'#20a56f'},{n:'L3',c:'#e9232d'},{n:'N',c:'#1677b8'}],
+    hint:'208Y/120 V 多为商业楼宇配电，容量有限，一次侧电流大。',
+    sub:'208 V → 380 V',
+    pts:[
+      '<b>电流校核</b>：208 V 侧电流约为 480 V 系统的 2.3 倍，进线开关、端子与电缆必须按一次侧电流放大选。',
+      '<b>容量限制</b>：商用配电支路容量有限，3 kW 以上连续负载一般不建议挂 208 V 支路。',
+      '<b>中性线</b>：四线制可取 120 V，但激光器只用三相三线 + PE，N 不接设备。',
+      '<b>频率</b>：60 Hz。'
+    ]
+  },
+  us1_240:{
+    name:'美国 单相三线 120/240 V 分相', src:'1P', u1:240, u1n:120, freq:60,
+    need:true, type:'单相变压器（或改三相电源）', ratio:'240 V / 220 V', group:'1φ',
+    lines:[{n:'L1',c:'#b97808'},{n:'L2',c:'#e9232d'},{n:'N',c:'#1677b8'}],
+    hint:'120/240 V 分相：两根火线对中性线各 120 V，相互 240 V，相位差 180°。',
+    sub:'分相 240 V',
+    pts:[
+      '<b>这不是两相电</b>：两根火线是同一绕组两端，相位差 180°，不能产生三相 380 V，也不能靠变压器"变"出三相。',
+      '<b>三相设备</b>：必须另引 480 V 或 240 VΔ 三相电源，或使用旋转式相变换器/VFD（波形与容量需评估）。',
+      '<b>单相设备</b>：240 V 设备接 L1-L2；120 V 辅机接 L-N。两火线对 N 各 120 V，接错会烧 220 V 器件。',
+      '<b>频率</b>：60 Hz。'
+    ]
+  }
+};
+
+/* ---------- 视图二主计算 ---------- */
+// 判定是否需要变压器（只按"能否直连"判断，不臆测现场做法）
+function evalNeed(r, devThree, devU){
+  if(devThree){
+    if(r.src === '1P') return {need:true, impossible:true};   // 单相变不出三相
+    if(Math.abs(r.u1 - devU) < 1) return {need:false};        // 同为 380 V
+    if(r.u1 === 400) return {need:false, note400:true};       // +5.3%，允许范围内可直连
+    return {need:true};
+  }
+  // 设备为单相
+  if(r.src === '3P'){
+    if(r.u1n && Math.abs(r.u1n - devU) < 5) return {need:false};  // 取相电压 + N 直连
+    return {need:true};
+  }
+  return {need: Math.abs(r.u1 - devU) >= 1};
+}
+
+function updateTrans(){
+  const key = $('region').value;
+  const r = REGIONS[key];
+  const k = Number($('margin').value) || 1.25;
+  const freqMode = $('freq').value;
+
+  $('regionHint').textContent = r.hint;
+
+  // 设备侧：来自视图一
+  const devThree = last ? last.three : false;
+  const devU = devThree ? (last ? last.uL : 380) : (last ? last.uP : 220);
+  const Sload = last ? last.S : 0;          // VA
+
+  $('loadVolt').textContent = devThree ? '三相 ' + fmt(devU,0) + ' V' : '单相 ' + fmt(devU,0) + ' V';
+  $('loadKva').textContent  = Sload > 0 ? fmt(Sload/1000,2) + ' kVA' : '—（请先在 ① 页输入参数）';
+
+  // 频率处理
+  const fnote = freqMode === 'match' ? '同频，无需处理'
+             : freqMode === '50on60' ? '50 Hz 设备用于 60 Hz 现场'
+             : '60 Hz 设备用于 50 Hz 现场';
+
+  // 结论：是否需要变压器
+  const verdict = evalNeed(r, devThree, devU);
+  const need = verdict.need;
+  const impossible = !!verdict.impossible;
+
+  const ratioText = !need ? '—'
+    : (r.u1 + ' V / ' + fmt(devU,0) + ' V' + (devThree ? '' : '（单相）'));
+  const groupText = !need ? '—' : (devThree ? 'Dyn11' : '1φ');
+
+  $('trBadge').classList.toggle('gold', !need);
+  $('trBadgeText').textContent = impossible ? '单相无法变三相'
+    : need ? '需配变压器' : '无需变压器';
+
+  // 容量计算
+  const S = Sload > 0 ? Sload : 0;
+  const reqKva = (S/1000) * k;
+  const stdKva = reqKva > 0 ? ceilStd(reqKva) : 0;
+
+  $('heroKva').innerHTML = !need ? '直连'
+    : impossible ? '不可行'
+    : (stdKva ? fmt(stdKva,0) + '<small>kVA</small>' : '—');
+  $('heroKvaSub').textContent = !need ? '现场电压与设备需求一致，不需要升/降压'
+    : impossible ? '单相电源无法提供三相 380 V，需申请三相受电或配相变换器'
+    : (S > 0 ? '需求 ' + fmt(reqKva,1) + ' kVA × ' + fmt(k,2) + ' 余量 → 取标准档' : '请先在 ① 页完成计算');
+
+  $('heroRatio').textContent = need && !impossible ? ratioText : '—';
+  $('heroRatioSub').textContent = need && !impossible
+    ? ('组别 ' + groupText + '，须与变压器厂家及当地供电规范核对')
+    : (!need ? '同电压等级直连' : '需先解决相数问题');
+
+  $('mTrCap').innerHTML   = need && !impossible ? (stdKva ? fmt(stdKva,0) + '<span class="u">kVA</span>' : '—') : '—';
+  $('mTrReq').innerHTML   = S > 0 ? fmt(reqKva,2) + '<span class="u">kVA</span>' : '—';
+
+  // 一二次侧电流（按选型容量）
+  let i1 = null, i2 = null;
+  if(need && !impossible && stdKva){
+    i1 = r.src === '3P' ? stdKva*1000/(Math.sqrt(3)*r.u1) : stdKva*1000/r.u1;
+    i2 = devThree ? stdKva*1000/(Math.sqrt(3)*devU) : stdKva*1000/devU;
+  }
+  if(!need && last){ i1 = last.iPhase; i2 = last.iPhase; }
+  $('mI1').innerHTML = i1 ? fmt(i1,1) + '<span class="u">A</span>' : '—';
+  $('mI2').innerHTML = i2 ? fmt(i2,1) + '<span class="u">A</span>' : '—';
+  $('mLoad').innerHTML = (need && !impossible && stdKva && S > 0) ? fmt(S/(stdKva*1000)*100,0) + '<span class="u">%</span>' : '—';
+  $('mNeed').textContent = !need ? '直连' : impossible ? '无法实现' : '需要';
+  $('mTrType').textContent = impossible ? '需三相电源或相变换器' : r.type;
+  $('mFreq').textContent = fnote;
+
+  // 图
+  $('siteV1').textContent = fmt(r.u1,0) + ' V';
+  $('siteV2').textContent = r.src === '3P' ? 'THREE PHASE' : 'SINGLE PHASE';
+  $('siteV3').textContent = r.lines.map(l=>l.n).join(' / ');
+  $('ldV1').textContent = fmt(devU,0) + ' V';
+  $('ldV2').textContent = 'LASER';
+  $('ldV3').textContent = devThree ? 'L1 L2 L3 N' : 'L / N';
+  $('trName').textContent = !need ? 'DIRECT' : impossible ? 'UNSOLVABLE' : 'TRANSFORMER';
+  $('trKvaTxt').textContent = !need ? '直连' : impossible ? '需三相源' : (stdKva ? fmt(stdKva,0) + ' kVA' : '—');
+  $('trRatioTxt').textContent = need && !impossible ? ratioText : (!need ? '同电压' : '');
+  $('trGroupTxt').textContent = need && !impossible ? groupText : '';
+  $('trFreqTxt').textContent = need && !impossible ? '50/60 Hz 核对' : '';
+  $('trDiagSub').textContent = r.name;
+  drawTrans(r, need && !impossible, devThree, i1, i2);
+
+  // 要点
+  $('pointList').innerHTML = r.pts.map(p => '<li>' + p + '</li>').join('');
+
+  // 容量档
+  $('capRow').innerHTML = STD_KVA.map(v =>
+    '<span class="chip' + (v === stdKva && need && !impossible ? ' on' : '') + '">' + v + '</span>'
+  ).join('');
+
+  // 公式
+  $('teq1').innerHTML = 'S<sub>需</sub> = S<sub>设备</sub> × 余量 = ' + (S>0 ? fmt(S/1000,2) + ' × ' + fmt(k,2) : '—') + ' = <span class="res">' + (S>0 ? fmt(reqKva,2) : '—') + ' kVA</span>';
+  $('teq2').innerHTML = '选型容量 S<sub>N</sub> = 向上取标准档 = <span class="res">' + (!need ? '直连（无需选型）' : impossible ? '不可行：无三相电源' : (stdKva ? fmt(stdKva,0) + ' kVA' : '—')) + '</span>';
+  $('teq3').innerHTML = !need
+    ? '同电压直连，一次侧电流 = 设备侧相电流 ' + (last ? fmt(last.iPhase,1) + ' A' : '—')
+    : impossible
+      ? '单相电源无法产生相位差 120° 的三相电压，不能用变压器解决'
+      : '一次侧 I₁ = S<sub>N</sub> ÷ ' + (r.src === '3P' ? '(√3 × ' + fmt(r.u1,0) + ')' : fmt(r.u1,0)) + ' = <span class="res">' + (i1 ? fmt(i1,1) + ' A' : '—') + '</span>';
+  $('teq4').innerHTML = !need
+    ? '设备侧电流 = ① 页计算值'
+    : impossible
+      ? '需改由三相电源供电，或采用旋转式相变换器/变频器（波形与容量须评估）'
+      : '二次侧 I₂ = S<sub>N</sub> ÷ ' + (devThree ? '(√3 × ' + fmt(devU,0) + ')' : fmt(devU,0)) + ' = <span class="res">' + (i2 ? fmt(i2,1) + ' A' : '—') + '</span>';
+
+  // 提示
+  const warns = [];
+  if(freqMode === '60on50') warns.push('60 Hz 设备用于 50 Hz 现场：变压器按 50 Hz 设计虽然可行，但设备侧电机转速下降 17%、风量/水流量下降，激光电源须确认铭牌支持 50 Hz。');
+  if(freqMode === '50on60') warns.push('50 Hz 设备用于 60 Hz 现场：变压器安全，但电机类辅机转速升高 20%，须核对水冷机与风机 60 Hz 工作点。');
+  if(need && r.src === '1P' && devThree) warns.push('设备为三相 380 V，但现场只有单相电源：单相无法提供三相 380 V，必须申请三相受电或采用相变换器，不能用普通变压器解决。');
+  if(need && stdKva && reqKva > 0 && (reqKva / stdKva) < 0.6) warns.push('按余量取档后负载率偏低（' + fmt(reqKva/stdKva*100,0) + '%），可选小一档，但需核算启动冲击与谐波发热。');
+  if(r.u1 === 400) warns.push('400 V 相对 380 V 为 +5.3%：可直接使用的前提是设备铭牌允许 ±10%，且过压保护按 400 V 上限整定。');
+  const tw = $('trWarn');
+  tw.classList.toggle('show', warns.length > 0);
+  tw.innerHTML = warns.map(w => '· ' + w).join('<br>');
+}
+
+/* ---------- 视图二接线图 ---------- */
+function drawTrans(r, need, devThree, i1, i2){
+  const g = $('trWires');
+  const xs = 150, xt1 = 420, xt2 = 580, xl = 850;
+  const parts = [];
+
+  const srcLines = r.lines;
+  const n = srcLines.length;
+  const ys = n === 4 ? [116,158,200,242] : (n === 3 ? [126,170,214] : [150,214]);
+
+  srcLines.forEach((l,i)=>{
+    const y = ys[i];
+    parts.push(`<line x1="${xs}" y1="${y}" x2="${xt1}" y2="${y}" stroke="${l.c}" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>`);
+    parts.push(`<text x="${xs-10}" y="${y+4}" text-anchor="end" font-size="11.5" font-weight="700" fill="${l.c}">${l.n}</text>`);
+  });
+  // 一次侧电流标注
+  if(i1) parts.push(`<text x="${(xs+xt1)/2}" y="285" text-anchor="middle" font-size="11" fill="#7d90a6">I₁ = ${fmt(i1,1)} A</text>`);
+
+  // 二次侧
+  const out = devThree ? [{n:'L1',c:'#b97808'},{n:'L2',c:'#20a56f'},{n:'L3',c:'#e9232d'},{n:'N',c:'#1677b8'}]
+                       : [{n:'L',c:'#b97808'},{n:'N',c:'#1677b8'}];
+  const ys2 = out.length === 4 ? [116,158,200,242] : [150,214];
+  out.forEach((l,i)=>{
+    const y = ys2[i];
+    parts.push(`<line x1="${xt2}" y1="${y}" x2="${xl}" y2="${y}" stroke="${l.c}" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>`);
+    parts.push(`<text x="${xl+10}" y="${y+4}" font-size="11.5" font-weight="700" fill="${l.c}">${l.n}</text>`);
+  });
+  if(i2) parts.push(`<text x="${(xt2+xl)/2}" y="285" text-anchor="middle" font-size="11" fill="#7d90a6">I₂ = ${fmt(i2,1)} A</text>`);
+
+  // 变压器/直连符号
+  if(need){
+    const cy = 170, R = 26;
+    parts.push(`<circle cx="${(xt1+xt2)/2 - 9}" cy="${cy}" r="${R}" fill="none" stroke="#b97808" stroke-width="2.2"/>`);
+    parts.push(`<circle cx="${(xt1+xt2)/2 + 9}" cy="${cy}" r="${R}" fill="none" stroke="#b97808" stroke-width="2.2"/>`);
+    parts.push(`<line x1="${(xt1+xt2)/2}" y1="${cy-R}" x2="${(xt1+xt2)/2}" y2="${cy+R}" stroke="#e9d3ac" stroke-width="1.4" stroke-dasharray="3 3"/>`);
+  }else{
+    parts.push(`<line x1="${xt1}" y1="170" x2="${xt2}" y2="170" stroke="#20a56f" stroke-width="2" stroke-dasharray="6 5"/>`);
+    parts.push(`<text x="${(xt1+xt2)/2}" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#20a56f">DIRECT</text>`);
+  }
+  g.innerHTML = parts.join('');
+}
+
+/* ================= 初始化 ================= */
+$('region').addEventListener('change', updateTrans);
+$('margin').addEventListener('input', updateTrans);
+$('freq').addEventListener('change', updateTrans);
+
+syncEff();
+update();
+</script>
+</body>
+</html>
