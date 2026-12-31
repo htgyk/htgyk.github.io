@@ -813,7 +813,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
 
   <footer>
     电光效率（wall-plug efficiency）为整机输入电功率与输出光功率之比，不同厂商、不同功率段差异较大，正式报价与现场供电设计前请以激光器手册或铭牌数据复核。<br>
-    水冷机型的总电流、断路器与变压器容量均已计入冷水机；风冷机型不计。本页未包含送丝机、控制柜等其他辅机功耗；海外接线须同时遵守当地电气规范与供电方要求。
+    水冷机型的总电流、断路器、稳压器、变压器与机组容量均已计入冷水机；风冷机型不计。稳压器型号容量档、断路器壳架与变压器组别须以厂家样本与现场供电条件核实；本页未包含送丝机、控制柜等其他辅机功耗；海外接线须同时遵守当地电气规范与供电方要求。
   </footer>
 </div>
 
@@ -1338,7 +1338,12 @@ function updateTrans(){
   const k = Number($('margin').value) || 1.25;
   const freqMode = $('freq').value;
 
-  $('regionHint').textContent = r.hint;
+  const devThree0 = last ? last.three : false;
+  $('regionHint').textContent = (key === 'cn3' && !devThree0)
+    ? '设备按单相 220 V 接入，现场从 L1/L2/L3 任取一相对 N 即可（相电压 220 V），无需变压器。'
+    : (key === 'cn3' && devThree0
+      ? '设备按三相 380 V 接入，现场已有 380 V 可直接取电。'
+      : r.hint);
 
   // 设备侧：来自视图一
   const devThree = last ? last.three : false;
