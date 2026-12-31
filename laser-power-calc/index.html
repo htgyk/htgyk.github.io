@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<title>激光器供电参数计算器 | Laser Power Supply Calculator</title>
+<title>汉腾连续设备供电参数计算器 | Hanteng CW Laser Power Calculator</title>
 <meta name="theme-color" content="#edf3fa" />
 <style>
 :root{
@@ -60,6 +60,11 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .grp-title{font-size:11px;letter-spacing:1.2px;color:#8a98a9;font-weight:700;margin:0 0 10px}
 .readonly{padding:11px 12px;border:1px dashed #d8e2ee;border-radius:10px;background:#fafcfe;
   font-size:14px;font-weight:700;color:#3c5872}
+
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f0f4f8;padding:5px;border:1px solid #e1e8f0;border-radius:12px}
+.mode-switch button{border:0;border-radius:8px;background:transparent;color:#68798e;padding:10px 8px;
+  font-weight:700;cursor:pointer;font-family:inherit;font-size:13px;transition:.18s}
+.mode-switch button.active{background:#fff;color:var(--blue);box-shadow:0 2px 8px rgba(25,48,75,.1)}
 
 /* ---------- 结果头 ---------- */
 .result-head{padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
@@ -142,13 +147,13 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
 
   <div class="topbar">
     <div class="brandtext">
-      <div class="eyebrow">POWER SUPPLY &amp; TRANSFORMER CALCULATOR</div>
-      <h1>激光器供电参数计算器</h1>
-      <p>选光功率 → 判单相/三相 → 出电压、电流、功率 → 选变压器、给海外接线</p>
+      <div class="eyebrow">HANTENG CW LASER · POWER SUPPLY &amp; TRANSFORMER</div>
+      <h1>汉腾连续设备供电参数计算器</h1>
+      <p>选光功率 + 冷却方式 → 判单相/三相 → 出电压、电流、功率 → 选断路器、变压器</p>
     </div>
     <div class="topnote">
       判定规则：额定光功率 ≤ 2000 W 按单相 220 V，&gt; 2000 W 按三相 380 V。<br>
-      本页为工程估算，不作为断路器与电缆选型的唯一依据。
+      水冷机型计入冷水机功耗，风冷机型不计；本页为工程估算，不作为选型唯一依据。
     </div>
   </div>
 
@@ -193,6 +198,19 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
           <span class="unit">W</span>
         </div>
         <div class="hint">≤ 2000 W 判为单相供电，&gt; 2000 W 判为三相供电。</div>
+      </div>
+
+      <div class="field">
+        <label>冷却方式<small class="en-inline">COOLING TYPE</small></label>
+        <div class="mode-switch" id="coolingSwitch">
+          <button type="button" data-cool="air">风冷</button>
+          <button type="button" data-cool="water" class="active">水冷</button>
+        </div>
+        <div class="input-wrap" id="chillerWrap" style="margin-top:8px">
+          <input id="chiller" type="number" inputmode="decimal" min="0" step="0.1" value="1.3">
+          <span class="unit">kW</span>
+        </div>
+        <div class="hint" id="coolingHint">水冷：计入冷水机输入功率，切换功率档自动套用参考值。</div>
       </div>
 
       <div class="field">
@@ -245,9 +263,9 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
             <div class="hero-sub" id="heroCurrentSub">每相承担电流</div>
           </div>
           <div class="hero-col2">
-            <div class="hero-label">激光器输入电功率 <span style="letter-spacing:.4px;color:#a8b6c4">INPUT POWER</span></div>
+            <div class="hero-label">总输入电功率（含冷水机） <span style="letter-spacing:.4px;color:#a8b6c4">TOTAL INPUT</span></div>
             <div class="hero" id="heroPower" style="color:var(--gold)">—<small>kW</small></div>
-            <div class="hero-sub" id="heroPowerSub">光功率 ÷ 电光效率</div>
+            <div class="hero-sub" id="heroPowerSub">光功率 ÷ 电光效率 + 冷水机</div>
           </div>
         </div>
       </div>
@@ -286,8 +304,16 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
       <div class="panel">
         <div class="metrics">
           <div class="card hl">
-            <div class="k">输入有功功率<br><span style="font-weight:600;color:#a8b6c4">ACTIVE POWER</span></div>
+            <div class="k">总输入有功（含冷水机）<br><span style="font-weight:600;color:#a8b6c4">TOTAL ACTIVE</span></div>
             <div class="v" id="mP">—<span class="u">kW</span></div>
+          </div>
+          <div class="card">
+            <div class="k">激光器电功率<br><span style="font-weight:600;color:#a8b6c4">LASER INPUT</span></div>
+            <div class="v" id="mPLaser">—<span class="u">kW</span></div>
+          </div>
+          <div class="card">
+            <div class="k">冷水机功率<br><span style="font-weight:600;color:#a8b6c4">CHILLER</span></div>
+            <div class="v" id="mPChiller">—<span class="u">kW</span></div>
           </div>
           <div class="card">
             <div class="k">视在功率<br><span style="font-weight:600;color:#a8b6c4">APPARENT POWER</span></div>
@@ -382,6 +408,7 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
       <div class="panel formula" style="margin-top:20px">
         <h3>计算过程（代入实际数值）</h3>
         <div class="eq" id="eq1"></div>
+        <div class="eq" id="eq1b"></div>
         <div class="eq" id="eq2"></div>
         <div class="eq" id="eq3"></div>
         <div class="eq" id="eq4"></div>
@@ -573,7 +600,7 @@ footer{margin-top:18px;color:#93a3b4;font-size:11px;line-height:1.8;text-align:c
 
   <footer>
     电光效率（wall-plug efficiency）为整机输入电功率与输出光功率之比，不同厂商、不同功率段差异较大，正式报价与现场供电设计前请以激光器手册或铭牌数据复核。<br>
-    本页仅做电气参数估算，未包含水冷机、送丝机、控制柜等辅机功耗；海外接线须同时遵守当地电气规范与供电方要求。
+    水冷机型的总电流、断路器与变压器容量均已计入冷水机；风冷机型不计。本页未包含送丝机、控制柜等其他辅机功耗；海外接线须同时遵守当地电气规范与供电方要求。
   </footer>
 </div>
 
@@ -599,6 +626,22 @@ const EFF_BY_POWER = [
 function effRow(power){
   return EFF_BY_POWER.find(r => power <= r.max) || EFF_BY_POWER[EFF_BY_POWER.length-1];
 }
+
+/* 冷水机参考输入功率（按激光废热 × 制冷量冗余估算，须按冷水机铭牌核实） */
+const CHILLER_BY_POWER = [
+  {max:500,  kw:0.6,  note:'制冷量约 2 kW'},
+  {max:1000, kw:1.3,  note:'制冷量约 3～4 kW'},
+  {max:1500, kw:1.8,  note:'制冷量约 5 kW'},
+  {max:2000, kw:2.6,  note:'制冷量约 6～7 kW'},
+  {max:3000, kw:3.5,  note:'制冷量约 9～10 kW'},
+  {max:4000, kw:4.5,  note:'制冷量约 12 kW'},
+  {max:6000, kw:7.5,  note:'制冷量约 18～20 kW'},
+  {max:12000,kw:14,   note:'制冷量约 30 kW 以上'}
+];
+function chillerRow(power){
+  return CHILLER_BY_POWER.find(r => power <= r.max) || CHILLER_BY_POWER[CHILLER_BY_POWER.length-1];
+}
+let cool = 'water';   // 'water' 水冷 / 'air' 风冷
 const num = id => Number($(id).value);
 const ok  = v => Number.isFinite(v) && v > 0;
 function fmt(v,n=1){
@@ -637,7 +680,30 @@ function syncEff(){
   const row = effRow(p);
   $('eff').value = row.eff;
   $('effHint').textContent = row.note + '；可手动修改为厂家实测值。';
+
+  const c = chillerRow(p);
+  $('chiller').value = c.kw;
+  updateCoolingUI(c);
 }
+
+function updateCoolingUI(c){
+  const water = cool === 'water';
+  $('chillerWrap').style.display = water ? 'flex' : 'none';
+  document.querySelectorAll('#coolingSwitch button').forEach(b =>
+    b.classList.toggle('active', b.dataset.cool === cool));
+  $('coolingHint').textContent = water
+    ? '水冷：计入冷水机输入功率（' + (c ? c.note : '按铭牌') + '），可手动修改。'
+    : '风冷：无冷水机，总功率只算激光器本体；仍需核对环境温度与风道散热。';
+}
+
+document.querySelectorAll('#coolingSwitch button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    cool = b.dataset.cool;
+    updateCoolingUI(null);
+    update();
+  });
+});
+$('chiller').addEventListener('input', update);
 function currentPower(){
   const v = $('powerSel').value;
   return v === 'custom' ? num('powerCustom') : Number(v);
@@ -658,14 +724,16 @@ function update(){
   }
 
   const three = pOut > POWER_THRESHOLD;
-  const pIn = pOut / eff;
+  const pLaser = pOut / eff;
+  const pChiller = (cool === 'water') ? (Number($('chiller').value) || 0) * 1000 : 0;
+  const pIn = pLaser + pChiller;
   const S = pIn / pf;
   const Q = Math.sqrt(Math.max(0, S*S - pIn*pIn));
   const perPhase = pIn / (three ? 3 : 1);
   const iPhase = three ? pIn / (Math.sqrt(3) * uL * pf) : pIn / (uP * pf);
   const iLine = three ? iPhase : null;
 
-  last = {pOut,eff,pf,uL,uP,three,pIn,S,Q,perPhase,iPhase,iLine};
+  last = {pOut,eff,pf,uL,uP,three,pIn,S,Q,perPhase,iPhase,iLine,pLaser,pChiller,cool};
 
   const badge = $('phaseBadge');
   badge.classList.toggle('three', three);
@@ -674,9 +742,14 @@ function update(){
   $('heroCurrent').innerHTML = fmt(iPhase,1) + '<small>A</small>';
   $('heroCurrentSub').textContent = three ? '星形接法：线电流 = 相电流' : 'L 线电流，N 线回流';
   $('heroPower').innerHTML   = fmt(pIn/1000,2) + '<small>kW</small>';
-  $('heroPowerSub').textContent = fmt(pOut,0) + ' W 光功率 ÷ ' + fmt(eff*100,0) + '% 效率';
+  $('heroPowerSub').textContent = fmt(pOut,0) + ' W 光功率 ÷ ' + fmt(eff*100,0) + '%' +
+    (pChiller > 0 ? ' + 冷水机 ' + fmt(pChiller/1000,1) + ' kW' : '（风冷，无冷水机）');
 
   $('mP').innerHTML    = fmt(pIn/1000,2) + '<span class="u">kW</span>';
+  $('mPLaser').innerHTML = fmt(pLaser/1000,2) + '<span class="u">kW</span>';
+  $('mPChiller').innerHTML = pChiller > 0
+    ? fmt(pChiller/1000,2) + '<span class="u">kW</span>'
+    : '<span style="font-size:15px;color:#93a3b4">风冷 · 无</span>';
   $('mS').innerHTML    = fmt(S/1000,2)   + '<span class="u">kVA</span>';
   $('mQ').innerHTML    = fmt(Q/1000,2)   + '<span class="u">kvar</span>';
   $('mPer').innerHTML  = fmt(perPhase/1000,2) + '<span class="u">kW</span>';
@@ -696,7 +769,10 @@ function update(){
   $('diagSub').textContent = three ? 'L1/L2/L3 + N，每相 1/3 负荷' : 'L → 激光器 → N';
   drawWires(three, iPhase, perPhase);
 
-  $('eq1').innerHTML = 'P<sub>电</sub> = P<sub>光</sub> ÷ η = <b>' + fmt(pOut,0) + '</b> ÷ <b>' + fmt(eff*100,1) + '%</b> = <span class="res">' + fmt(pIn,0) + ' W</span>';
+  $('eq1').innerHTML = 'P<sub>激光</sub> = P<sub>光</sub> ÷ η = <b>' + fmt(pOut,0) + '</b> ÷ <b>' + fmt(eff*100,1) + '%</b> = <span class="res">' + fmt(pLaser,0) + ' W</span>';
+  $('eq1b').innerHTML = pChiller > 0
+    ? 'P<sub>总</sub> = P<sub>激光</sub> + P<sub>冷水机</sub> = ' + fmt(pLaser,0) + ' + ' + fmt(pChiller,0) + ' = <span class="res">' + fmt(pIn,0) + ' W</span>（水冷）'
+    : 'P<sub>总</sub> = P<sub>激光</sub> = <span class="res">' + fmt(pIn,0) + ' W</span>（风冷，无冷水机）';
   if(three){
     $('eq2').innerHTML = 'I<sub>线</sub> = P<sub>电</sub> ÷ (√3 × U<sub>线</sub> × cosφ) = ' + fmt(pIn,0) + ' ÷ (1.732 × ' + fmt(uL,0) + ' × ' + fmt(pf,2) + ') = <span class="res">' + fmt(iPhase,2) + ' A</span>';
     $('eq3').innerHTML = '每相功率 = P<sub>电</sub> ÷ 3 = ' + fmt(pIn,0) + ' ÷ 3 = <span class="res">' + fmt(perPhase,0) + ' W</span>；星形接法 I<sub>相</sub> = I<sub>线</sub> = ' + fmt(iPhase,2) + ' A，中性线电流 ≈ 0 A';
@@ -712,6 +788,7 @@ function update(){
   const warnings = [];
   if(!three && iPhase > 32) warnings.push('单相电流已达 ' + fmt(iPhase,1) + ' A，超过常见 32 A 单相回路能力，实际应考虑三相供电或加大进线容量。');
   if(!three && iPhase > 25 && iPhase <= 32) warnings.push('单相电流 ' + fmt(iPhase,1) + ' A，需配 32 A 及以上回路，插座/接线端子须按 32 A 规格。');
+  if(!three && pChiller > 0 && pIn > 7000) warnings.push('含冷水机后总功率 ' + fmt(pIn/1000,2) + ' kW，已超出单相 220 V 常见供电能力；虽然光功率 ≤2000 W 按规则属单相，实际建议按三相 380 V 供电。');
   if(eff < 0.2 || eff > 0.45) warnings.push('电光效率 ' + fmt(eff*100,1) + '% 偏离常见区间（25%～40%），请核对厂家实测数据。');
   if(pf < 0.7) warnings.push('功率因数 ' + fmt(pf,2) + ' 偏低，无功与视在功率显著增大，需确认是否需要补偿。');
   const wb = $('warnBox');
@@ -777,7 +854,7 @@ function updateBreaker(three, iPhase, pOut){
   ).join('');
 
   const notes = [];
-  notes.push('选型原则：断路器额定电流 ≥ 1.25 × 计算电流，且不得大于导线载流量，两者取交集后就近选标准档。');
+  notes.push('选型原则：断路器额定电流 ≥ 1.25 × 计算电流（已是含冷水机的总电流），且不得大于导线载流量，两者取交集后就近选标准档。');
   notes.push(three
     ? '三相建议 3P（设备带 N 时用 3P+N，保证中性线随相线一起断开）；三相不平衡或谐波大的场合中性线不得小于相线。'
     : '单相建议 2P 或 1P+N，保证 L、N 同时断开，避免检修时中性线带电。');
@@ -788,7 +865,7 @@ function updateBreaker(three, iPhase, pOut){
 
 function clearAll(msg){
   last = null;
-  ['heroCurrent','heroPower','mP','mS','mQ','mPer','mLine','mPhase','mDesign'].forEach(id=>$(id).innerHTML='—');
+  ['heroCurrent','heroPower','mP','mPLaser','mPChiller','mS','mQ','mPer','mLine','mPhase','mDesign'].forEach(id=>$(id).innerHTML='—');
   $('mType').textContent = '—';
   $('eq1').innerHTML = $('eq2').innerHTML = $('eq3').innerHTML = $('eq4').innerHTML = '';
   $('eqNote').textContent = msg || '';
